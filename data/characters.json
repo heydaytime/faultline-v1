@@ -1,0 +1,93 @@
+{
+  "npcs": [
+    {
+      "id": "anna",
+      "displayName": "Anna",
+      "role": ["Writer", "Singer", "Influencer"],
+      "possibleLoveInterests": ["david"],
+      "fixedFamily": { "father": "john", "mother": "mary" },
+      "baseAttributes": {
+        "empathy": 0.8,
+        "intelligence": 0.7,
+        "strength": 0.2,
+      }
+    },
+    {
+      "id": "john",
+      "displayName": "John",
+      "role": ["Alchemist", "Chemist", "Drug Dealer"],
+      "fixedFamily": { "daughter": "anna", "wife": "mary" },
+      "baseAttributes": {
+        "empathy": 0.5,
+        "intelligence": 0.9,
+        "strength": 0.4,
+      }
+    },
+    {
+      "id": "mary",
+      "displayName": "Mary",
+      "role": ["Nurse", "Herbalist"],
+      "fixedFamily": { "daughter": "anna", "husband": "john" },
+      "baseAttributes": {
+        "empathy": 0.8,
+        "intelligence": 0.8,
+        "strength": 0.2,
+      }
+    },
+    {
+      "id": "alice",
+      "displayName": "Alice",
+      "role": ["Writer", "Singer", "Influencer"],
+      "fixedFamily": { "grandmother": "vivian" },
+      "possibleLoveInterests": ["david"],
+      "baseAttributes": {
+        "empathy": 0.3,
+        "intelligence": 0.9,
+        "strength": 0.2,
+      }
+    },
+    {
+      "id": "vivian",
+      "displayName": "Vivian",
+      "role": ["Retired Sorceress"],
+      "fixedFamily": { "granddaughter": "alice" },
+      "baseAttributes": {
+        "empathy": 0.1,
+        "intelligence": 1,
+        "strength": 0.1,
+      }
+    },
+    {
+      "id": "david",
+      "displayName": "David",
+      "role": ["Mechanic", "Scrapper", "Engineer"],
+      "possibleLoveInterests": ["anna", "alice"],
+      "baseAttributes": {
+        "empathy": 0.8,
+        "intelligence": 0.6,
+        "strength": 0.4,
+      }
+    },
+    {
+      "id": "andrew",
+      "displayName": "Andrew",
+      "role": ["Sheriff"],
+      "baseAttributes": {
+        "empathy": 0.5,
+        "intelligence": 0.5,
+        "strength": 0.5,
+      }
+    },
+    {
+      "id": "pearson",
+      "displayName": "Pearson",
+      "role": ["Butcher","Blacksmith", "Armorer"],
+      "baseAttributes": {
+        "empathy": 0.5,
+        "intelligence": 0.4,
+        "strength": 0.5,
+      }
+    }
+  ]
+}
+

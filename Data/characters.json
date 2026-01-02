@@ -1,0 +1,36 @@
+{
+  "npcs": [
+    {
+      "id": "anna",
+      "roles": ["Writer", "Singer", "Influencer"]
+    },
+    {
+      "id": "john",
+      "roles": ["Alchemist", "Chemist", "Drug Dealer"]
+    },
+    {
+      "id": "mary",
+      "roles": ["Nurse", "Herbalist"]
+    },
+    {
+      "id": "alice",
+      "roles": ["Writer", "Singer", "Influencer"]
+    },
+    {
+      "id": "vivian",
+      "roles": ["Retired Sorceress"]
+    },
+    {
+      "id": "david",
+      "roles": ["Mechanic", "Scrapper", "Engineer"]
+    },
+    {
+      "id": "andrew",
+      "roles": ["Sheriff"]
+    },
+    {
+      "id": "pearson",
+      "roles": ["Butcher", "Blacksmith", "Armorer"]
+    }
+  ]
+}

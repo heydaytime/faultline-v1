@@ -1,0 +1,200 @@
+{
+  "relationships": [
+    {
+      "relationship_type": "a_hates_b",
+      "relationship_description": "A hates B because B spread a malicious (rumor) that damaged A's reputation."
+    },
+    {
+      "relationship_type": "a_hates_b",
+      "relationship_description": "A hates B because B betrayed A's trust in a critical (moment)."
+    },
+    {
+      "relationship_type": "a_hates_b",
+      "relationship_description": "A hates B because B consistently undermines A's (efforts and achievements)."
+    },
+    {
+      "relationship_type": "a_hates_b",
+      "relationship_description": "A hates B because B caused significant harm to (someone) A cares about."
+    },
+    {
+      "relationship_type": "a_hates_b",
+      "relationship_description": "A hates B because B reported A to the company over a (violation) and A paid the price."
+    },
+    {
+      "relationship_type": "a_hates_b",
+      "relationship_description": "A hates B because B took credit for A's (work) to gain status or favor."
+    },
+    {
+      "relationship_type": "a_hates_b",
+      "relationship_description": "A hates B because B sabotaged A's (plan) and made A look incompetent."
+    },
+    {
+      "relationship_type": "a_hates_b",
+      "relationship_description": "A hates B because B broke a promise made during a (crisis) when A needed them most."
+    },
+    {
+      "relationship_type": "a_hates_b",
+      "relationship_description": "A hates B because B pressured A into a (deal) that trapped A in debt or obligation."
+    },
+    {
+      "relationship_type": "a_hates_b",
+      "relationship_description": "A hates B because B withheld something A needed—like medicine, tools, or access—during a (shortage)."
+    },
+    {
+      "relationship_type": "a_hates_b",
+      "relationship_description": "A hates B because B endangered A beyond the walls during a (night outing) and refuses to admit it."
+    },
+    {
+      "relationship_type": "a_hates_b",
+      "relationship_description": "A hates B because B used A's secret as (leverage) to control or threaten A."
+    },
+
+    {
+      "relationship_type": "a_loves_b",
+      "relationship_description": "A loves B because B saved A during a (monster attack) outside the walls."
+    },
+    {
+      "relationship_type": "a_loves_b",
+      "relationship_description": "A loves B because B stayed with A through a terrible (night) when no one else would."
+    },
+    {
+      "relationship_type": "a_loves_b",
+      "relationship_description": "A loves B because B protected A's family during a (company crackdown)."
+    },
+    {
+      "relationship_type": "a_loves_b",
+      "relationship_description": "A loves B because B saw A at their worst and responded with (kindness) instead of judgment."
+    },
+    {
+      "relationship_type": "a_loves_b",
+      "relationship_description": "A loves B because B helped A rebuild after a major (loss) and never asked for anything back."
+    },
+    {
+      "relationship_type": "a_loves_b",
+      "relationship_description": "A loves B because B makes A feel safe in a town that rarely is, especially during (curfew)."
+    },
+    {
+      "relationship_type": "a_loves_b",
+      "relationship_description": "A loves B because B shared a forbidden (secret) and trusted A with it first."
+    },
+    {
+      "relationship_type": "a_loves_b",
+      "relationship_description": "A loves B because B defended A publicly when A was accused of (wrongdoing)."
+    },
+    {
+      "relationship_type": "a_loves_b",
+      "relationship_description": "A loves B because B quietly sacrificed their own chance at comfort for A's (future)."
+    },
+    {
+      "relationship_type": "a_loves_b",
+      "relationship_description": "A loves B because B encouraged A's dream of (creating something) in a town built only for profit."
+    },
+    {
+      "relationship_type": "a_loves_b",
+      "relationship_description": "A loves B because B helped A survive a desperate (journey) back to Ashfall."
+    },
+    {
+      "relationship_type": "a_loves_b",
+      "relationship_description": "A loves B because B is the one person who truly understands A's (fear) and doesn't mock it."
+    },
+
+    {
+      "relationship_type": "a_fears_b",
+      "relationship_description": "A fears B because B has power through the company and can ruin A with a single (report)."
+    },
+    {
+      "relationship_type": "a_fears_b",
+      "relationship_description": "A fears B because B is unpredictable when stressed, especially during (conflict)."
+    },
+    {
+      "relationship_type": "a_fears_b",
+      "relationship_description": "A fears B because B knows a dangerous (secret) about A and might expose it."
+    },
+    {
+      "relationship_type": "a_fears_b",
+      "relationship_description": "A fears B because B has a reputation for violence and A has seen it in a (scene)."
+    },
+    {
+      "relationship_type": "a_fears_b",
+      "relationship_description": "A fears B because B is obsessed with something and A might become a (target)."
+    },
+    {
+      "relationship_type": "a_fears_b",
+      "relationship_description": "A fears B because B has been outside the walls at night and came back (changed)."
+    },
+    {
+      "relationship_type": "a_fears_b",
+      "relationship_description": "A fears B because B threatens A's livelihood by controlling access to (work)."
+    },
+    {
+      "relationship_type": "a_fears_b",
+      "relationship_description": "A fears B because B can turn the town against A using (influence)."
+    },
+    {
+      "relationship_type": "a_fears_b",
+      "relationship_description": "A fears B because B blames A for a past (tragedy) and might seek revenge."
+    },
+    {
+      "relationship_type": "a_fears_b",
+      "relationship_description": "A fears B because B handles Ferosyl machinery and could make an 'accident' look like a (mistake)."
+    },
+    {
+      "relationship_type": "a_fears_b",
+      "relationship_description": "A fears B because B has friends in the wrong places, including (enforcers)."
+    },
+    {
+      "relationship_type": "a_fears_b",
+      "relationship_description": "A fears B because B once warned A about what happens to people who break (rules), and it sounded personal."
+    },
+
+    {
+      "relationship_type": "a_trusts_b",
+      "relationship_description": "A trusts B because B kept A's (secret) when revealing it would have benefited B."
+    },
+    {
+      "relationship_type": "a_trusts_b",
+      "relationship_description": "A trusts B because B took the blame for a (mistake) to protect A."
+    },
+    {
+      "relationship_type": "a_trusts_b",
+      "relationship_description": "A trusts B because B consistently shows up when things go wrong, especially during (emergencies)."
+    },
+    {
+      "relationship_type": "a_trusts_b",
+      "relationship_description": "A trusts B because B returned something valuable instead of exploiting it, like a (find) from the mines."
+    },
+    {
+      "relationship_type": "a_trusts_b",
+      "relationship_description": "A trusts B because B gave A honest advice about the company even when the truth was (dangerous)."
+    },
+    {
+      "relationship_type": "a_trusts_b",
+      "relationship_description": "A trusts B because B proved loyalty during a (raid) when panic made others selfish."
+    },
+    {
+      "relationship_type": "a_trusts_b",
+      "relationship_description": "A trusts B because B never lies to A about money, trade, or (payment)."
+    },
+    {
+      "relationship_type": "a_trusts_b",
+      "relationship_description": "A trusts B because B protected someone A loves during a (night) when the walls were tested."
+    },
+    {
+      "relationship_type": "a_trusts_b",
+      "relationship_description": "A trusts B because B respects boundaries and never uses A's weakness as (leverage)."
+    },
+    {
+      "relationship_type": "a_trusts_b",
+      "relationship_description": "A trusts B because B delivered A's message or package through a risky (route) without failing."
+    },
+    {
+      "relationship_type": "a_trusts_b",
+      "relationship_description": "A trusts B because B stood beside A during a public (accusation) and didn't flinch."
+    },
+    {
+      "relationship_type": "a_trusts_b",
+      "relationship_description": "A trusts B because B told A the truth about a bad situation before it became a (disaster)."
+    }
+  ]
+}
+

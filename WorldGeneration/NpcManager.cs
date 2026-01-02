@@ -1,0 +1,82 @@
+using System.Collections.Generic;
+
+public static class NpcManager
+{
+    public static List<Character> Npcs { get; set; } = new();
+    private static Dictionary<(string, string), Relationship> relationships = new();
+    private static List<Relationship> allNpcRelationships = new();
+
+    private static bool _initialized = false;
+
+    public static void Initialize()
+    {
+        if (_initialized)
+            return;
+
+        LoadNpcs();
+        LoadNpcRelationships();
+        GenerateNpcRoles();
+        GenerateNpcRelationships();
+
+        _initialized = true;
+    }
+
+    public static void setRelationships(string from, string to, Relationship relationship)
+    {
+        relationship.fromNpc = from;
+        relationship.toNpc = to;
+
+        relationships[(from, to)] = relationship;
+    }
+
+    public static Relationship getRelationship(string from, string to)
+    {
+        if (relationships.TryGetValue((from, to), out var relationship))
+        {
+            return relationship;
+        }
+        return new Relationship();
+    }
+
+    public static void GenerateNpcRelationships()
+    {
+        foreach (var npc in Npcs)
+        {
+            foreach (var otherNpc in Npcs)
+            {
+                if (npc.Id != otherNpc.Id)
+                {
+                    var relationship = allNpcRelationships[
+                        (SeedManager.NextSeed()) % allNpcRelationships.Count
+                    ]
+                        .Clone();
+
+                    setRelationships(npc.Id, otherNpc.Id, relationship);
+                }
+            }
+        }
+    }
+
+    public static void GenerateNpcRoles()
+    {
+        foreach (var npc in Npcs)
+        {
+            if (npc.Roles.Count > 0)
+            {
+                npc.Role = npc.Roles[(SeedManager.NextSeed()) % npc.Roles.Count];
+            }
+        }
+    }
+
+    public static void LoadNpcs()
+    {
+        Npcs = JsonLoader.LoadFromRes<NpcData>("res://Data/characters.json").Npcs;
+    }
+
+    public static void LoadNpcRelationships()
+    {
+        allNpcRelationships = JsonLoader
+            .LoadFromRes<NpcRelationships>("res://Data/relationships.json")
+            .Relationships;
+    }
+}

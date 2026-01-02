@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://bqcaygmjpgmfc"]
 
-[ext_resource type="Script" uid="uid://b5ql234ngdhos" path="res://scripts/Town.cs" id="1_x5mr4"]
+[ext_resource type="Script" uid="uid://djb1ph0pkvr3n" path="res://Scripts/Town.cs" id="1_x5mr4"]
 
 [node name="Town" type="Node2D"]
 script = ExtResource("1_x5mr4")

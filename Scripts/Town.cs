@@ -5,12 +5,23 @@ using Godot;
 
 public partial class Town : Node2D
 {
+    private const string SavedRelationshipsPath = "user://generated_relationships.json";
+
     public override async void _Ready()
     {
         SeedManager.Initialize(10);
         GD.Print("Seed initialized to: " + SeedManager.Seed);
         NpcManager.Initialize();
         GD.Print("NPC Manager initialized with " + NpcManager.Npcs.Count + " NPCs.");
+
+        // Check if saved relationships exist
+        if (FileAccess.FileExists(SavedRelationshipsPath))
+        {
+            GD.Print("=== LOADING SAVED RELATIONSHIPS ===");
+            LoadSavedRelationships();
+            PrintRelationships();
+            return;
+        }
 
         GD.Print("=== STARTING AI RELATIONSHIP GENERATION ===");
 
@@ -64,7 +75,15 @@ OUTPUT:";
 
         GD.Print("=== ALL AI RELATIONSHIPS GENERATED ===");
 
+        // Save the generated relationships
+        SaveRelationships();
+
         // ✅ Now safely print everything
+        PrintRelationships();
+    }
+
+    private void PrintRelationships()
+    {
         foreach (var npc in NpcManager.Npcs)
         {
             GD.Print($"NPC {npc.Id} relationships:");
@@ -78,6 +97,46 @@ OUTPUT:";
 
                 GD.Print($"  → {otherNpc.Id}: {relationship.AIGeneratedRelationshipDescription}");
             }
+        }
+    }
+
+    private void SaveRelationships()
+    {
+        try
+        {
+            var allRelationships = NpcManager.GetAllGeneratedRelationships();
+            var json = JsonSerializer.Serialize(allRelationships, new JsonSerializerOptions
+            {
+                WriteIndented = true
+            });
+
+            using var file = FileAccess.Open(SavedRelationshipsPath, FileAccess.ModeFlags.Write);
+            file.StoreString(json);
+            GD.Print($"Relationships saved to: {ProjectSettings.GlobalizePath(SavedRelationshipsPath)}");
+        }
+        catch (Exception e)
+        {
+            GD.PrintErr($"Failed to save relationships: {e.Message}");
+        }
+    }
+
+    private void LoadSavedRelationships()
+    {
+        try
+        {
+            using var file = FileAccess.Open(SavedRelationshipsPath, FileAccess.ModeFlags.Read);
+            string json = file.GetAsText();
+            var relationships = JsonSerializer.Deserialize<List<Relationship>>(json);
+
+            if (relationships != null)
+            {
+                NpcManager.LoadGeneratedRelationships(relationships);
+                GD.Print($"Loaded {relationships.Count} relationships from file.");
+            }
+        }
+        catch (Exception e)
+        {
+            GD.PrintErr($"Failed to load relationships: {e.Message}");
         }
     }
 

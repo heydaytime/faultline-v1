@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Text.Json;
+using Godot;
 
 public static class NpcManager
 {
@@ -78,5 +80,24 @@ public static class NpcManager
         allNpcRelationships = JsonLoader
             .LoadFromRes<NpcRelationships>("res://Data/relationships.json")
             .Relationships;
+    }
+
+    public static List<Relationship> GetAllGeneratedRelationships()
+    {
+        var allRelationships = new List<Relationship>();
+        foreach (var kvp in relationships)
+        {
+            allRelationships.Add(kvp.Value);
+        }
+        return allRelationships;
+    }
+
+    public static void LoadGeneratedRelationships(List<Relationship> generatedRelationships)
+    {
+        relationships.Clear();
+        foreach (var relationship in generatedRelationships)
+        {
+            relationships[(relationship.fromNpc, relationship.toNpc)] = relationship;
+        }
     }
 }

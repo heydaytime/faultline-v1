@@ -1,0 +1,12 @@
+This is temporarily here
+
+This is prefix world context for the AI
+
+
+Ashfall is an isolated, company-controlled, walled mining town built to extract
+Ferosyl, a rare metal essential for the machine-grade parts that keep nearly
+all local heavy industry running. Daily life is medieval in culture but propped
+up by rugged Ferosyl machinery; most people work the mines, refineries, shops,
+or mine-dependent services. Inside the walls is orderly but harsh and tightly
+managed for productivity; outside is monster-filled wilderness, and nights
+beyond the walls are lethal.

@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.Text.Json;
+using System.Threading.Tasks;
 using Godot;
 
 public static class NpcManager
@@ -10,7 +12,7 @@ public static class NpcManager
 
     private static bool _initialized = false;
 
-    public static void Initialize()
+    public static async Task Initialize(bool generateRelationships = true)
     {
         if (_initialized)
             return;
@@ -18,7 +20,9 @@ public static class NpcManager
         LoadNpcs();
         LoadNpcRelationships();
         GenerateNpcRoles();
-        GenerateNpcRelationships();
+
+        if (generateRelationships)
+            await GenerateNpcRelationships();
 
         _initialized = true;
     }
@@ -40,8 +44,10 @@ public static class NpcManager
         return new Relationship();
     }
 
-    public static void GenerateNpcRelationships()
+    public static async Task GenerateNpcRelationships()
     {
+        var tasks = new List<Task>();
+
         foreach (var npc in Npcs)
         {
             foreach (var otherNpc in Npcs)
@@ -54,8 +60,71 @@ public static class NpcManager
                         .Clone();
 
                     setRelationships(npc.Id, otherNpc.Id, relationship);
+
+                    // AI generated relationship summaries
+
+                    string prompt =
+                        $@"You are a text processor for a game.
+
+STRICT TASK:
+You will be given a relationship description.
+Your ONLY job is to replace text inside parentheses () with a believable detail.
+
+ABSOLUTE RULES:
+- Do NOT change names
+- Do NOT change who feels what toward whom
+- Do NOT add or remove sentences
+- Do NOT reword anything outside parentheses
+- Do NOT add labels, prefixes, or quotes
+- Do NOT explain anything
+- Output ONLY the final sentence(s)
+
+INPUT (DO NOT MODIFY EXCEPT PARENTHESES):
+{relationship.RelationshipSummary}
+
+OUTPUT:";
+
+                    var payload = new CanonPayload
+                    {
+                        Model = "llama3.2:3b",
+                        Prompt = prompt,
+                        Stream = false,
+                    };
+
+                    var task = GenerateRelationshipTextAsync(payload, relationship);
+                    tasks.Add(task);
                 }
             }
+        }
+
+        GD.Print("=== STARTING AI RELATIONSHIP GENERATION ===");
+        await Task.WhenAll(tasks);
+        GD.Print("=== ALL AI RELATIONSHIPS GENERATED ===");
+    }
+
+    private static async Task GenerateRelationshipTextAsync(
+        CanonPayload payload,
+        Relationship relationship
+    )
+    {
+        try
+        {
+            string response = await Ollama.PostAsync(
+                "http://localhost:11434/api/generate",
+                payload
+            );
+
+            var obj = JsonSerializer.Deserialize<OllamaResponse>(response);
+
+            if (obj != null && !string.IsNullOrWhiteSpace(obj.Response))
+            {
+                relationship.AIGeneratedRelationshipDescription = obj.Response.Trim();
+            }
+        }
+        catch (Exception e)
+        {
+            GD.PrintErr($"Ollama error: {e.Message}");
+            relationship.AIGeneratedRelationshipDescription = "[AI generation failed]";
         }
     }
 
@@ -72,13 +141,13 @@ public static class NpcManager
 
     public static void LoadNpcs()
     {
-        Npcs = JsonLoader.LoadFromRes<NpcData>("res://Data/characters.json").Npcs;
+        Npcs = JsonLoader.LoadFromPath<NpcData>("res://Data/characters.json").Npcs;
     }
 
     public static void LoadNpcRelationships()
     {
         allNpcRelationships = JsonLoader
-            .LoadFromRes<NpcRelationships>("res://Data/relationships.json")
+            .LoadFromPath<NpcRelationships>("res://Data/relationships.json")
             .Relationships;
     }
 

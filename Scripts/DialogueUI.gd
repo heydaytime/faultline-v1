@@ -15,7 +15,9 @@ func _ready() -> void:
 	dialogue_panel.visible = false
 	
 	# Connect to DialogueManager signals
-	await get_tree().process_frame  # Wait for scene to be ready
+	var tree = get_tree()
+	if tree:
+		await tree.process_frame  # Wait for scene to be ready
 	dialogue_manager = get_node("/root/Town/DialogueManager")
 	
 	if dialogue_manager:
@@ -57,7 +59,9 @@ func _on_dialogue_ended() -> void:
 	send_button.disabled = false
 	
 	# Scroll to bottom
-	await get_tree().process_frame
+	var tree = get_tree()
+	if tree:
+		await tree.process_frame
 	scroll_container.scroll_vertical = int(scroll_container.get_v_scroll_bar().max_value)
 
 func _on_send_button_pressed() -> void:
@@ -89,13 +93,15 @@ func _send_message() -> void:
 	
 	# Add "thinking" indicator
 	var thinking_label = Label.new()
-	thinking_label.text = "%s is thinking..." % dialogue_manager.ActiveNpcId
+	thinking_label.text = "%s is thinking..." % dialogue_manager.ActiveNpcId.capitalize()
 	thinking_label.add_theme_color_override("font_color", Color(0.7, 0.7, 0.7))
 	thinking_label.name = "ThinkingIndicator"
 	history_container.add_child(thinking_label)
 	
 	# Scroll to bottom
-	await get_tree().process_frame
+	var tree = get_tree()
+	if tree:
+		await tree.process_frame
 	scroll_container.scroll_vertical = int(scroll_container.get_v_scroll_bar().max_value)
 	
 	# Send message to DialogueManager (will emit ResponseReceived signal when done)
@@ -107,20 +113,27 @@ func _on_response_received(response: String) -> void:
 	if thinking_node:
 		thinking_node.queue_free()
 	
+	# Strip quotes from response if present
+	var clean_response = response.strip_edges()
+	if clean_response.begins_with('"') and clean_response.ends_with('"'):
+		clean_response = clean_response.substr(1, clean_response.length() - 2)
+	
 	# Add NPC response to history display
-	_add_message_to_history(dialogue_manager.ActiveNpcId.capitalize(), response)
+	_add_message_to_history(dialogue_manager.ActiveNpcId.capitalize(), clean_response)
 	
 	is_waiting_for_response = false
 	input_field.editable = true
 	send_button.disabled = false
 	
 	# Scroll to bottom
-	await get_tree().process_frame
+	var tree = get_tree()
+	if tree:
+		await tree.process_frame
 	scroll_container.scroll_vertical = int(scroll_container.get_v_scroll_bar().max_value)
 
 func _add_message_to_history(speaker: String, message: String) -> void:
 	var message_label = Label.new()
-	message_label.text = "[%s]: %s" % [speaker, message]
+	message_label.text = "[%s]: %s" % [speaker.capitalize(), message]
 	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	
 	# Color code messages
@@ -132,5 +145,7 @@ func _add_message_to_history(speaker: String, message: String) -> void:
 	history_container.add_child(message_label)
 	
 	# Scroll to bottom
-	await get_tree().process_frame
+	var tree = get_tree()
+	if tree:
+		await tree.process_frame
 	scroll_container.scroll_vertical = int(scroll_container.get_v_scroll_bar().max_value)

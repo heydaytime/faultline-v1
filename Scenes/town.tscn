@@ -1,13 +1,22 @@
-[gd_scene load_steps=4 format=3 uid="uid://bqcaygmjpgmfc"]
+[gd_scene load_steps=7 format=3 uid="uid://bqcaygmjpgmfc"]
 
 [ext_resource type="Script" uid="uid://di7opgtgelm3c" path="res://Scripts/Town.cs" id="1_x5mr4"]
-[ext_resource type="Script" uid="uid://dqihmk83drpdc" path="res://Scripts/Player.cs" id="2_player"]
+[ext_resource type="Script" path="res://Scripts/Player.gd" id="2_player"]
+[ext_resource type="Script" path="res://Scripts/Npc.gd" id="3_npc"]
+[ext_resource type="Script" path="res://Scripts/DialogueManager.cs" id="4_dialogue"]
+[ext_resource type="PackedScene" path="res://Scenes/DialogueUI.tscn" id="5_dialogueui"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(50, 50)
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_npc"]
+radius = 100.0
+
 [node name="Town" type="Node2D"]
 script = ExtResource("1_x5mr4")
+
+[node name="DialogueManager" type="Node" parent="."]
+script = ExtResource("4_dialogue")
 
 [node name="Background" type="ColorRect" parent="."]
 offset_left = -2228.0
@@ -20,6 +29,11 @@ color = Color(0.2, 0.6, 0.2, 1)
 
 [node name="Anna" type="Area2D" parent="NPCs"]
 position = Vector2(200, -300)
+script = ExtResource("3_npc")
+npc_id = "anna"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NPCs/Anna"]
+shape = SubResource("CircleShape2D_npc")
 
 [node name="AnnaSprite" type="ColorRect" parent="NPCs/Anna"]
 offset_left = -30.0
@@ -30,6 +44,11 @@ color = Color(1, 0.3, 0.5, 1)
 
 [node name="John" type="Area2D" parent="NPCs"]
 position = Vector2(-400, 200)
+script = ExtResource("3_npc")
+npc_id = "john"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NPCs/John"]
+shape = SubResource("CircleShape2D_npc")
 
 [node name="JohnSprite" type="ColorRect" parent="NPCs/John"]
 offset_left = -30.0
@@ -40,6 +59,11 @@ color = Color(0.5, 0.2, 0.8, 1)
 
 [node name="Mary" type="Area2D" parent="NPCs"]
 position = Vector2(600, 400)
+script = ExtResource("3_npc")
+npc_id = "mary"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NPCs/Mary"]
+shape = SubResource("CircleShape2D_npc")
 
 [node name="MarySprite" type="ColorRect" parent="NPCs/Mary"]
 offset_left = -30.0
@@ -50,6 +74,11 @@ color = Color(1, 0.9, 0.3, 1)
 
 [node name="Alice" type="Area2D" parent="NPCs"]
 position = Vector2(-600, -400)
+script = ExtResource("3_npc")
+npc_id = "alice"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NPCs/Alice"]
+shape = SubResource("CircleShape2D_npc")
 
 [node name="AliceSprite" type="ColorRect" parent="NPCs/Alice"]
 offset_left = -30.0
@@ -60,6 +89,11 @@ color = Color(0.3, 0.9, 0.9, 1)
 
 [node name="Vivian" type="Area2D" parent="NPCs"]
 position = Vector2(800, -200)
+script = ExtResource("3_npc")
+npc_id = "vivian"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NPCs/Vivian"]
+shape = SubResource("CircleShape2D_npc")
 
 [node name="VivianSprite" type="ColorRect" parent="NPCs/Vivian"]
 offset_left = -30.0
@@ -70,6 +104,11 @@ color = Color(0.6, 0.3, 0.9, 1)
 
 [node name="David" type="Area2D" parent="NPCs"]
 position = Vector2(-200, 500)
+script = ExtResource("3_npc")
+npc_id = "david"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NPCs/David"]
+shape = SubResource("CircleShape2D_npc")
 
 [node name="DavidSprite" type="ColorRect" parent="NPCs/David"]
 offset_left = -30.0
@@ -80,6 +119,11 @@ color = Color(0.9, 0.5, 0.2, 1)
 
 [node name="Andrew" type="Area2D" parent="NPCs"]
 position = Vector2(400, 100)
+script = ExtResource("3_npc")
+npc_id = "andrew"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NPCs/Andrew"]
+shape = SubResource("CircleShape2D_npc")
 
 [node name="AndrewSprite" type="ColorRect" parent="NPCs/Andrew"]
 offset_left = -30.0
@@ -90,6 +134,11 @@ color = Color(0.8, 0.2, 0.2, 1)
 
 [node name="Pearson" type="Area2D" parent="NPCs"]
 position = Vector2(-500, -100)
+script = ExtResource("3_npc")
+npc_id = "pearson"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NPCs/Pearson"]
+shape = SubResource("CircleShape2D_npc")
 
 [node name="PearsonSprite" type="ColorRect" parent="NPCs/Pearson"]
 offset_left = -30.0
@@ -113,4 +162,6 @@ offset_bottom = 25.0
 color = Color(0.2, 0.4, 0.8, 1)
 
 [node name="Camera2D" type="Camera2D" parent="Player"]
-zoom = Vector2(0.3, 0.3)
+zoom = Vector2(1.0, 1.0)
+
+[node name="DialogueUI" parent="." instance=ExtResource("5_dialogueui")]

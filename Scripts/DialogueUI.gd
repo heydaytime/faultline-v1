@@ -135,6 +135,7 @@ func _add_message_to_history(speaker: String, message: String) -> void:
 	var message_label = Label.new()
 	message_label.text = "[%s]: %s" % [speaker.capitalize(), message]
 	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	message_label.add_theme_font_size_override("font_size", 25)
 	
 	# Color code messages
 	if speaker == "You":

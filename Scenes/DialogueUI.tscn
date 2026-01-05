@@ -11,9 +11,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -400.0
-offset_top = -350.0
-offset_right = 400.0
+offset_left = -600.0
+offset_top = -600.0
+offset_right = 600.0
 offset_bottom = -50.0
 grow_horizontal = 2
 grow_vertical = 0
@@ -36,6 +36,7 @@ theme_override_constants/separation = 10
 
 [node name="NPCNameLabel" type="Label" parent="DialoguePanel/MarginContainer/VBoxContainer"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 30
 text = "NPC Name"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -50,6 +51,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 5
+theme_override_font_sizes/font_size = 25
 
 [node name="InputContainer" type="HBoxContainer" parent="DialoguePanel/MarginContainer/VBoxContainer"]
 layout_mode = 2
@@ -58,9 +60,11 @@ theme_override_constants/separation = 10
 [node name="InputField" type="LineEdit" parent="DialoguePanel/MarginContainer/VBoxContainer/InputContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 25
 placeholder_text = "Type your message..."
 max_length = 500
 
 [node name="SendButton" type="Button" parent="DialoguePanel/MarginContainer/VBoxContainer/InputContainer"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 25
 text = "Send"

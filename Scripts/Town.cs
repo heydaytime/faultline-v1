@@ -19,8 +19,8 @@ public partial class Town : Node2D
             return;
         }
 
-        SeedManager.Initialize(10);
-        GD.Print("Seed initialized to: " + SeedManager.Seed);
+        SeedManager.Instance.Initialize(10);
+        GD.Print("Seed initialized to: " + SeedManager.Instance.Seed);
         await NpcManager.Initialize();
         GD.Print("NPC Manager initialized with " + NpcManager.Npcs.Count + " NPCs.");
 

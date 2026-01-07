@@ -2,7 +2,7 @@ using Godot;
 
 public static class GenerateWorld
 {
-    public static readonly int WorldSeed = SeedManager.Seed;
+    public static readonly int WorldSeed = SeedManager.Instance.Seed;
 
     public static void Initialize()
     {

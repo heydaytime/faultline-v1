@@ -6,65 +6,65 @@ using Godot;
 
 public static class NpcManager
 {
-    public static List<Character> Npcs { get; set; } = new();
-    private static Dictionary<(string, string), Relationship> relationships = new();
-    private static List<Relationship> allNpcRelationships = new();
+	public static List<Character> Npcs { get; set; } = new();
+	private static Dictionary<(string, string), Relationship> relationships = new();
+	private static List<Relationship> allNpcRelationships = new();
 
-    private static bool _initialized = false;
+	private static bool _initialized = false;
 
-    public static async Task Initialize(bool generateRelationships = true)
-    {
-        if (_initialized)
-            return;
+	public static async Task Initialize(bool generateRelationships = true)
+	{
+		if (_initialized)
+			return;
 
-        LoadNpcs();
-        LoadNpcRelationships();
-        GenerateNpcRoles();
+		LoadNpcs();
+		LoadNpcRelationships();
+		GenerateNpcRoles();
 
-        if (generateRelationships)
-            await GenerateNpcRelationships();
+		if (generateRelationships)
+			await GenerateNpcRelationships();
 
-        _initialized = true;
-    }
+		_initialized = true;
+	}
 
-    public static void setRelationships(string from, string to, Relationship relationship)
-    {
-        relationship.fromNpc = from;
-        relationship.toNpc = to;
+	public static void setRelationships(string from, string to, Relationship relationship)
+	{
+		relationship.fromNpc = from;
+		relationship.toNpc = to;
 
-        relationships[(from, to)] = relationship;
-    }
+		relationships[(from, to)] = relationship;
+	}
 
-    public static Relationship getRelationship(string from, string to)
-    {
-        if (relationships.TryGetValue((from, to), out var relationship))
-        {
-            return relationship;
-        }
-        return new Relationship();
-    }
+	public static Relationship getRelationship(string from, string to)
+	{
+		if (relationships.TryGetValue((from, to), out var relationship))
+		{
+			return relationship;
+		}
+		return new Relationship();
+	}
 
-    public static async Task GenerateNpcRelationships()
-    {
-        var tasks = new List<Task>();
+	public static async Task GenerateNpcRelationships()
+	{
+		var tasks = new List<Task>();
 
-        foreach (var npc in Npcs)
-        {
-            foreach (var otherNpc in Npcs)
-            {
-                if (npc.Id != otherNpc.Id)
-                {
-                    var relationship = allNpcRelationships[
-                        (SeedManager.NextSeed()) % allNpcRelationships.Count
-                    ]
-                        .Clone();
+		foreach (var npc in Npcs)
+		{
+			foreach (var otherNpc in Npcs)
+			{
+				if (npc.Id != otherNpc.Id)
+				{
+					var relationship = allNpcRelationships[
+						(SeedManager.Instance.NextSeed()) % allNpcRelationships.Count
+					]
+						.Clone();
 
-                    setRelationships(npc.Id, otherNpc.Id, relationship);
+					setRelationships(npc.Id, otherNpc.Id, relationship);
 
-                    // AI generated relationship summaries
+					// AI generated relationship summaries
 
-                    string prompt =
-                        $@"You are a text processor for a game.
+					string prompt =
+						$@"You are a text processor for a game.
 
 STRICT TASK:
 You will be given a relationship description.
@@ -84,89 +84,89 @@ INPUT (DO NOT MODIFY EXCEPT PARENTHESES):
 
 OUTPUT:";
 
-                    var payload = new CanonPayload
-                    {
-                        Model = "llama3.2:3b",
-                        Prompt = prompt,
-                        Stream = false,
-                    };
+					var payload = new CanonPayload
+					{
+						Model = "llama3.2:3b",
+						Prompt = prompt,
+						Stream = false,
+					};
 
-                    var task = GenerateRelationshipTextAsync(payload, relationship);
-                    tasks.Add(task);
-                }
-            }
-        }
+					var task = GenerateRelationshipTextAsync(payload, relationship);
+					tasks.Add(task);
+				}
+			}
+		}
 
-        GD.Print("=== STARTING AI RELATIONSHIP GENERATION ===");
-        await Task.WhenAll(tasks);
-        GD.Print("=== ALL AI RELATIONSHIPS GENERATED ===");
-    }
+		GD.Print("=== STARTING AI RELATIONSHIP GENERATION ===");
+		await Task.WhenAll(tasks);
+		GD.Print("=== ALL AI RELATIONSHIPS GENERATED ===");
+	}
 
-    private static async Task GenerateRelationshipTextAsync(
-        CanonPayload payload,
-        Relationship relationship
-    )
-    {
-        try
-        {
-            string response = await Ollama.PostAsync(
-                "http://localhost:11434/api/generate",
-                payload
-            );
+	private static async Task GenerateRelationshipTextAsync(
+		CanonPayload payload,
+		Relationship relationship
+	)
+	{
+		try
+		{
+			string response = await Ollama.PostAsync(
+				"http://localhost:11434/api/generate",
+				payload
+			);
 
-            var obj = JsonSerializer.Deserialize<OllamaResponse>(response);
+			var obj = JsonSerializer.Deserialize<OllamaResponse>(response);
 
-            if (obj != null && !string.IsNullOrWhiteSpace(obj.Response))
-            {
-                relationship.AIGeneratedRelationshipDescription = obj.Response.Trim();
-            }
-        }
-        catch (Exception e)
-        {
-            GD.PrintErr($"Ollama error: {e.Message}");
-            relationship.AIGeneratedRelationshipDescription = "[AI generation failed]";
-        }
-    }
+			if (obj != null && !string.IsNullOrWhiteSpace(obj.Response))
+			{
+				relationship.AIGeneratedRelationshipDescription = obj.Response.Trim();
+			}
+		}
+		catch (Exception e)
+		{
+			GD.PrintErr($"Ollama error: {e.Message}");
+			relationship.AIGeneratedRelationshipDescription = "[AI generation failed]";
+		}
+	}
 
-    public static void GenerateNpcRoles()
-    {
-        foreach (var npc in Npcs)
-        {
-            if (npc.Roles.Count > 0)
-            {
-                npc.Role = npc.Roles[(SeedManager.NextSeed()) % npc.Roles.Count];
-            }
-        }
-    }
+	public static void GenerateNpcRoles()
+	{
+		foreach (var npc in Npcs)
+		{
+			if (npc.Roles.Count > 0)
+			{
+				npc.Role = npc.Roles[(SeedManager.Instance.NextSeed()) % npc.Roles.Count];
+			}
+		}
+	}
 
-    public static void LoadNpcs()
-    {
-        Npcs = JsonLoader.LoadFromPath<NpcData>("res://Data/characters.json").Npcs;
-    }
+	public static void LoadNpcs()
+	{
+		Npcs = JsonLoader.LoadFromPath<NpcData>("res://Data/characters.json").Npcs;
+	}
 
-    public static void LoadNpcRelationships()
-    {
-        allNpcRelationships = JsonLoader
-            .LoadFromPath<NpcRelationships>("res://Data/relationships.json")
-            .Relationships;
-    }
+	public static void LoadNpcRelationships()
+	{
+		allNpcRelationships = JsonLoader
+			.LoadFromPath<NpcRelationships>("res://Data/relationships.json")
+			.Relationships;
+	}
 
-    public static List<Relationship> GetAllGeneratedRelationships()
-    {
-        var allRelationships = new List<Relationship>();
-        foreach (var kvp in relationships)
-        {
-            allRelationships.Add(kvp.Value);
-        }
-        return allRelationships;
-    }
+	public static List<Relationship> GetAllGeneratedRelationships()
+	{
+		var allRelationships = new List<Relationship>();
+		foreach (var kvp in relationships)
+		{
+			allRelationships.Add(kvp.Value);
+		}
+		return allRelationships;
+	}
 
-    public static void LoadGeneratedRelationships(List<Relationship> generatedRelationships)
-    {
-        relationships.Clear();
-        foreach (var relationship in generatedRelationships)
-        {
-            relationships[(relationship.fromNpc, relationship.toNpc)] = relationship;
-        }
-    }
+	public static void LoadGeneratedRelationships(List<Relationship> generatedRelationships)
+	{
+		relationships.Clear();
+		foreach (var relationship in generatedRelationships)
+		{
+			relationships[(relationship.fromNpc, relationship.toNpc)] = relationship;
+		}
+	}
 }

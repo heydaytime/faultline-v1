@@ -1,50 +1,68 @@
-using System.Security.Cryptography;
+using Godot;
+using System;
 
-public class SeedManager
+public partial class SeedManager : Node
 {
-    private static int _seed;
-    private static bool _initialized;
-    private static int _accessCount = 0;
+	private static SeedManager _instance;
 
-    public static int Seed
-    {
-        get
-        {
-            if (_initialized)
-            {
-                Initialize();
-            }
-            return _seed;
-        }
-    }
+	private int _seed;
+	private bool _initialized;
+	private int _accessCount;
 
-    public static void Initialize(int seed)
-    {
-        if (_initialized)
-            return;
+	public override void _EnterTree()
+	{
+		_instance = this;
+	}
 
-        if (seed < 0)
-        {
-            Godot.GD.PrintErr(
-                "Warning: SeedManager.Initialize called with negative seed. Converting to positive."
-            );
-        }
+	public static SeedManager Instance
+	{
+		get
+		{
+			if (_instance == null)
+				throw new InvalidOperationException(
+                    "SeedManager instance not found. Add it to the scene tree or set it as an Autoload."
+				);
+			return _instance;
+		}
+	}
 
-        _seed = System.Math.Abs(seed); // SEED SHOULD NEVER BE < 0 (This creates problems when used with modulo for indexing)
-        _initialized = true;
-    }
+	public int Seed
+	{
+		get
+		{
+			if (!_initialized)
+				Initialize(); // lazy random init
+			return _seed;
+		}
+	}
 
-    public static void Initialize()
-    {
-        if (_initialized)
-            return;
-        _seed = RandomNumberGenerator.GetInt32(0, int.MaxValue); // SEED SHOULD NEVER BE < 0 (This creates problems when used with modulo for indexing)
-        _initialized = true;
-    }
+	public void Initialize(int seed)
+	{
+		if (_initialized) return;
 
-    public static int NextSeed()
-    {
-        _accessCount++;
-        return _seed + _accessCount * 9973; // Using a prime number to reduce patterns
-    }
+		if (seed < 0)
+			GD.PrintErr("Warning: SeedManager.Initialize called with negative seed. Converting to positive.");
+
+		_seed = Math.Abs(seed);
+		_initialized = true;
+		_accessCount = 0;
+	}
+
+	public void Initialize()
+	{
+		if (_initialized) return;
+
+		_seed = System.Security.Cryptography.RandomNumberGenerator.GetInt32(0, int.MaxValue);
+		_initialized = true;
+		_accessCount = 0;
+	}
+
+	public int NextSeed()
+	{
+		if (!_initialized)
+			Initialize();
+
+		_accessCount++;
+		return _seed + _accessCount * 9973; // prime step
+	}
 }

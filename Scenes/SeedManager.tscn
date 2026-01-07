@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://drbb4xmmw4lsl"]
+
+[ext_resource type="Script" uid="uid://cdfmvunnq2uk2" path="res://WorldGeneration/SeedManager.cs" id="1_jxyu1"]
+
+[node name="SeedManager" type="Node"]
+script = ExtResource("1_jxyu1")

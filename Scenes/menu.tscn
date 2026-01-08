@@ -1,0 +1,60 @@
+[gd_scene load_steps=4 format=3 uid="uid://bx1uioxrlavbp"]
+
+[ext_resource type="Texture2D" uid="uid://6vceehkqs4r1" path="res://Data/test_background.jpg" id="1_1rerr"]
+[ext_resource type="Script" uid="uid://kovga0qiuvv5" path="res://Scripts/menu.gd" id="1_xhh6f"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xhh6f"]
+bg_color = Color(18.892157, 18.892157, 18.892157, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+
+[node name="Menu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_xhh6f")
+
+[node name="BackgroundPicture" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.25500003
+anchor_top = 0.30100003
+anchor_right = 0.74300003
+anchor_bottom = 0.75100005
+offset_left = -677.76
+offset_top = -411.04803
+offset_right = 680.06396
+offset_bottom = 377.35196
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_1rerr")
+stretch_mode = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -165.0
+offset_top = -56.0
+offset_right = 145.0
+offset_bottom = 61.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SeedInput" type="LineEdit" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 1, 0, 1)
+theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.6)
+theme_override_styles/normal = SubResource("StyleBoxFlat_xhh6f")
+placeholder_text = "Input seed here"
+
+[node name="GenerateButton" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+text = "Generate World"

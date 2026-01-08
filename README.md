@@ -1,3 +1,9 @@
+# Major Project File Restructuring (As OF 08 JAN 25)
+I changed the file structure. Also added a demo menu screen where you can set the seed. 
+⚠️ if the project is failing to rebuild... delete the mono folder in .godot btw. Godot is probably not expecting such a major folder restructuring.
+Also im deleting the Scripts_Outdated folder. We have it in the commit history if we ever need it back.
+
+
 # Faultline Project Specification (AS OF 04 JAN 25)
 
 - Core game mechanics (for eg. mostly AI stuff) will be in C#

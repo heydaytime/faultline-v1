@@ -9,7 +9,11 @@ public partial class Town : Node2D
 
     public override async void _Ready()
     {
-        // Check if saved relationships exist
+
+        // THIS scene does not check the seed at all right now
+        // It just uses whatever is in the saved relationships file if it exists
+        // TODO we need to change this logic to account for when the seed changes and we need new relationships
+        // It does save time rn cuz we dont care about seeds but later we will
         if (FileAccess.FileExists(SavedRelationshipsPath))
         {
             GD.Print("=== LOADING SAVED RELATIONSHIPS ===");
@@ -19,7 +23,6 @@ public partial class Town : Node2D
             return;
         }
 
-        SeedManager.Instance.Initialize(10);
         GD.Print("Seed initialized to: " + SeedManager.Instance.Seed);
         await NpcManager.Initialize();
         GD.Print("NPC Manager initialized with " + NpcManager.Npcs.Count + " NPCs.");

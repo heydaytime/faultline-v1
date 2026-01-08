@@ -1,3 +1,8 @@
+# New Naming Convention
+snake_case for everything except c# class which is PascalCase
+
+This includes folders, files, scenes, you name it.
+
 # Major Project File Restructuring (AS OF 08 JAN 26)
 I changed the file structure. Also added a demo menu screen where you can set the seed. 
 ⚠️ if the project is failing to rebuild... delete the mono folder in .godot btw. Godot is probably not expecting such a major folder restructuring.

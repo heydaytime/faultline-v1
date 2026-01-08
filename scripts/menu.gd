@@ -14,4 +14,4 @@ func _on_generate_button_pressed() -> void:
 	
 	SeedManager.Initialize(int(seed_value))
 	print("Generate button pressed with seed: %s" % SeedManager.Seed)
-	get_tree().change_scene_to_file("res://Scenes/town.tscn")
+	get_tree().change_scene_to_file("res://scenes/town/town.tscn")

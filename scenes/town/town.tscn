@@ -1,10 +1,10 @@
 [gd_scene load_steps=7 format=3 uid="uid://bqcaygmjpgmfc"]
 
-[ext_resource type="Script" uid="uid://di7opgtgelm3c" path="res://Scripts/Town.cs" id="1_x5mr4"]
-[ext_resource type="Script" path="res://Scripts/Player.gd" id="2_player"]
-[ext_resource type="Script" path="res://Scripts/Npc.gd" id="3_npc"]
-[ext_resource type="Script" path="res://Scripts/DialogueManager.cs" id="4_dialogue"]
-[ext_resource type="PackedScene" path="res://Scenes/DialogueUI.tscn" id="5_dialogueui"]
+[ext_resource type="Script" uid="uid://xbacmkhpbv6m" path="res://scripts/Town.cs" id="1_x5mr4"]
+[ext_resource type="Script" uid="uid://cy6hc0q7lxp8g" path="res://scripts/player.gd" id="2_player"]
+[ext_resource type="Script" uid="uid://ceiohsl4xbjoh" path="res://scripts/npc.gd" id="3_npc"]
+[ext_resource type="Script" uid="uid://dnxxo68u6ms5w" path="res://scripts/DialogueManager.cs" id="4_dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/dialogue_ui/dialogue_ui.tscn" id="5_dialogueui"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(50, 50)

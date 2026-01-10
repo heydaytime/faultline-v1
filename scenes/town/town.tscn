@@ -3,20 +3,16 @@
 [ext_resource type="Script" uid="uid://xbacmkhpbv6m" path="res://scripts/Town.cs" id="1_x5mr4"]
 [ext_resource type="Script" uid="uid://cy6hc0q7lxp8g" path="res://scripts/player.gd" id="2_player"]
 [ext_resource type="Script" uid="uid://ceiohsl4xbjoh" path="res://scripts/npc.gd" id="3_npc"]
-[ext_resource type="Script" uid="uid://dnxxo68u6ms5w" path="res://scripts/DialogueManager.cs" id="4_dialogue"]
 [ext_resource type="PackedScene" path="res://scenes/dialogue_ui/dialogue_ui.tscn" id="5_dialogueui"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
-size = Vector2(50, 50)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_npc"]
 radius = 100.0
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
+size = Vector2(50, 50)
+
 [node name="Town" type="Node2D"]
 script = ExtResource("1_x5mr4")
-
-[node name="DialogueManager" type="Node" parent="."]
-script = ExtResource("4_dialogue")
 
 [node name="Background" type="ColorRect" parent="."]
 offset_left = -2228.0
@@ -162,6 +158,5 @@ offset_bottom = 25.0
 color = Color(0.2, 0.4, 0.8, 1)
 
 [node name="Camera2D" type="Camera2D" parent="Player"]
-zoom = Vector2(1.0, 1.0)
 
 [node name="DialogueUI" parent="." instance=ExtResource("5_dialogueui")]

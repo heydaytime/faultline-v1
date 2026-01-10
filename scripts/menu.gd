@@ -9,8 +9,8 @@ func _ready() -> void:
 func _on_generate_button_pressed() -> void:
 	var seed_value = seed_input.text.strip_edges()
 
-	if(seed_value.is_empty() || seed_value.is_valid_int()):
-		pass
+	if(seed_value.is_empty() || !seed_value.is_valid_int()):
+		return
 	
 	SeedManager.Initialize(int(seed_value))
 	print("Generate button pressed with seed: %s" % SeedManager.Seed)

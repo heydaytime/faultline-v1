@@ -35,7 +35,7 @@ func _on_body_exited(body: Node2D) -> void:
 		print("Player exited range of %s" % npc_id)
 		
 		# End dialogue if player walks away
-		var dialogue_manager = get_node("/root/Town/DialogueManager")
+		var dialogue_manager = DialogueManager
 		if dialogue_manager and dialogue_manager.ActiveNpcId == npc_id:
 			dialogue_manager.EndDialogue()
 
@@ -44,7 +44,7 @@ func _process(delta: float) -> void:
 	var e_key_pressed = Input.is_physical_key_pressed(KEY_E)
 	
 	if player_in_range and e_key_pressed and not e_key_was_pressed:
-		var dialogue_manager = get_node("/root/Town/DialogueManager")
+		var dialogue_manager = DialogueManager
 		if dialogue_manager:
 			# Only toggle dialogue if not already in conversation
 			if dialogue_manager.ActiveNpcId == "":

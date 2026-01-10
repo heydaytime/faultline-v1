@@ -110,7 +110,7 @@ OUTPUT:";
         try
         {
             string response = await Ollama.PostAsync(
-                "http://localhost:11434/api/generate",
+                new OllamaUrl(),
                 payload
             );
 

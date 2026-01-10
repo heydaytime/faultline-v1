@@ -18,7 +18,7 @@ func _ready() -> void:
 	var tree = get_tree()
 	if tree:
 		await tree.process_frame  # Wait for scene to be ready
-	dialogue_manager = get_node("/root/Town/DialogueManager")
+	dialogue_manager = DialogueManager
 	
 	if dialogue_manager:
 		dialogue_manager.DialogueStarted.connect(_on_dialogue_started)

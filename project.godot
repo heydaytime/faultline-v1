@@ -17,7 +17,8 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-SeedManager="*res://autoload/seed_manager.tscn"
+DialogueManager="*res://scripts/DialogueManager.cs"
+SeedManager="*res://core/world_generation/SeedManager.cs"
 
 [dotnet]
 

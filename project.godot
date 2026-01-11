@@ -23,8 +23,3 @@ SeedManager="*res://core/world_generation/SeedManager.cs"
 [dotnet]
 
 project/assembly_name="faultline"
-
-[rendering]
-
-renderer/rendering_method="gl_compatibility"
-renderer/rendering_method.mobile="gl_compatibility"

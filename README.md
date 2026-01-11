@@ -1,3 +1,120 @@
+
+# HOW THE UI SHOULD LOOK (AS OF 11 JAN 26)
+
+This project aims to build a retro Pokémon-style RPG with a living, breathing world inspired by classic JRPGs. The core idea is to combine nostalgic visuals with modern simulation mechanics, creating a world where NPCs behave realistically, interact with each other, and evolve independently of the player.
+
+The overall theme should mimic old-school Pokémon games (Game Boy / GBA era visuals).
+
+<img width="540" height="435" alt="image" src="https://github.com/user-attachments/assets/bad380ce-75ff-4056-8c1f-3f942a0e22b9" />
+
+---
+
+## 🗺️ World Design
+
+- NPCs exist in logical, real-world locations
+  - **Example:**
+    - The Sheriff stays in the Sheriff's Office
+    - Doctors stay in clinics
+    - Merchants stay in shops
+- Locations should feel purposeful and alive
+- Items (potions, weapons, etc.) are scattered naturally throughout the world
+
+---
+
+## 👥 NPC Behavior & Simulation
+
+The NPC system should function like a mini Sim City running in the background.
+
+### NPC Rules & Interactions
+
+- NPCs can:
+  - Converse with the player
+  - Converse with each other
+  - Share or withhold information based on context
+- NPCs should not magically know everything
+- Information spreads only when it makes sense
+
+### Example Scenario
+
+- The player tells Anna that John is a liar
+- Anna does not immediately believe or confirm this
+- Instead:
+  - Anna may later talk to Mary to verify the information
+  - This happens off-screen, when the player is not nearby
+- NPCs should not communicate while actively rendered with the player
+- Background interactions occur when NPCs are outside render distance
+
+---
+
+## 📖 Story & Relationships
+
+- Character relationships are not fully defined yet
+- Story progression should:
+  - Feel organic
+  - React to NPC interactions
+  - Change based on player choices
+- NPC trust, alliances, and conflicts should evolve over time
+
+---
+
+## ⚔️ Combat System
+
+The game will feature classic JRPG-style combat.
+
+### Early Combat Ideas
+
+- Turn-based battles
+- Monsters roam the world
+- Player can:
+  - Fight monsters
+  - Collect loot
+  - Gain items and equipment
+
+### Items
+
+- Potions
+- Swords
+- Armor
+- Rare or legendary items
+
+---
+
+## 👾 Monsters
+
+- Retro JRPG-inspired enemies
+- Possibly randomized or procedurally generated
+- Monsters should fit the world theme and lore
+
+---
+
+## 🤖 AI Image Generation (Experimental Idea)
+
+- Use local AI image generation to create:
+  - NPC sprites
+  - Character portraits
+- Given the low resolution (~100x100 pixels), AI should perform well
+- Context-aware generation:
+  - **Example:**
+    - If Anna is a doctor, generate her wearing a doctor's outfit
+
+<img width="296" height="396" alt="image" src="https://github.com/user-attachments/assets/0257ff25-953b-4817-a30b-7ec8000c5d2c" />
+
+### Item Generation
+
+- AI-generated item sprites
+- **Example:**
+  - If the game generates a "Pearl of Infinity"
+  - The AI receives context and generates:
+    - A fitting pixel-art item sprite
+    
+<img width="72" height="79" alt="image" src="https://github.com/user-attachments/assets/6c55105d-65dc-442c-bb18-c6e6091c76c6" />
+
+I feel like we could get output like this pretty easily out of AI
+
+also i have no idea why chatgpt turns everything i say into a fking list. like wth? whatever idc about vibecoding this readme.md
+
+---
+
 # New Naming Convention
 snake_case for everything except c# class which is PascalCase
 

@@ -100,15 +100,16 @@ public partial class DialogueManager : Node
 		// Add player message to history
 		AddToHistory(ActiveNpcId, "Player", playerMessage);
 
-		// Build the prompt with character context
-		string prompt = BuildPrompt(npc, playerMessage);
-
 		// Call Ollama
-		var payload = new CanonPayload
+		var payload = new NpcDialoguePayload
 		{
 			Model = "llama3.2:3b",
-			Prompt = prompt,
 			Stream = false,
+			PlayerInput = playerMessage,
+			NpcName = npc.Id,
+			NpcRole = npc.Role,
+			NpcRelationships = GetKeyRelationships(npc.Id, 5),
+			ConversationHistory = GetHistory(ActiveNpcId)
 		};
 
 		try
@@ -145,42 +146,6 @@ public partial class DialogueManager : Node
 		}
 	}
 
-	private string BuildPrompt(Character npc, string playerMessage)
-	{
-		// Build character context
-		var contextParts = new List<string>();
-
-		contextParts.Add($"You are {npc.Id}, a {npc.Role} in Ashfall.");
-
-		// Add key relationships (limit to most significant ones)
-		var relationships = GetKeyRelationships(npc.Id, 3);
-		if (relationships.Count > 0)
-		{
-			contextParts.Add("\nYour relationships:");
-			foreach (var rel in relationships)
-			{
-				contextParts.Add($"- {rel}");
-			}
-		}
-
-		// Add conversation history
-		if (conversationHistory.ContainsKey(npc.Id) && conversationHistory[npc.Id].Count > 0)
-		{
-			contextParts.Add("\nRecent conversation:");
-			var recentMessages = conversationHistory[npc.Id].TakeLast(6);
-			foreach (var msg in recentMessages)
-			{
-				contextParts.Add($"{msg.Speaker}: {msg.Message}");
-			}
-		}
-
-		// Add the current player message and instruction
-		contextParts.Add($"\nPlayer: {playerMessage}");
-		contextParts.Add($"\nRespond as {npc.Id} in 1-3 sentences. Stay in character:");
-
-		return string.Join("\n", contextParts);
-	}
-
 	private List<string> GetKeyRelationships(string npcId, int maxCount)
 	{
 		var relationships = new List<string>();
@@ -207,6 +172,7 @@ public partial class DialogueManager : Node
 	}
 
 	private void AddToHistory(string npcId, string speaker, string message)
+
 	{
 		if (!conversationHistory.ContainsKey(npcId))
 		{

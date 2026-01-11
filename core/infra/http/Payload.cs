@@ -62,9 +62,9 @@ public class CanonPayload : BasePayload
 
 public abstract class NpcPayload : CanonPayload
 {
-	public string NpcName { get; set; } = "";
-	public string NpcRole { get; set; } = "";
-	public List<string> NpcRelationships { get; set; } = new();
+	public string NpcName { private get; init; } = "";
+	public string NpcRole { private get; init; } = "";
+	public List<string> NpcRelationships { private get; init; } = new();
 
 	public override string Prompt
 	{
@@ -85,14 +85,13 @@ public abstract class NpcPayload : CanonPayload
 
 			return basePrompt;
 		}
-		set => base.Prompt = value;
 	}
 }
 
 public class NpcDialoguePayload : NpcPayload
 {
-	public string PlayerInput { get; set; } = "";
-	public List<DialogueMessage> ConversationHistory { get; set; } = new();
+	public string PlayerInput { private get; init; } = "";
+	public List<DialogueMessage> ConversationHistory { private get; init; } = new();
 
 	public override string Prompt
 	{
@@ -116,7 +115,6 @@ public class NpcDialoguePayload : NpcPayload
 
 			return basePrompt;
 		}
-		set => base.Prompt = value;
 	}
 }
 

@@ -1,5 +1,5 @@
-using Godot;
 using System;
+using Godot;
 
 public partial class SeedManager : Node
 {
@@ -15,7 +15,9 @@ public partial class SeedManager : Node
             _instance = this;
         else
         {
-            GD.PushError("Multiple SeedManager instances detected. There should only be one SeedManager in the scene tree.");
+            GD.PushError(
+                "Multiple SeedManager instances detected. There should only be one SeedManager in the scene tree."
+            );
             QueueFree();
         }
     }
@@ -44,10 +46,13 @@ public partial class SeedManager : Node
 
     public void Initialize(int seed)
     {
-        if (_initialized) return;
+        if (_initialized)
+            return;
 
         if (seed < 0)
-            GD.PrintErr("Warning: SeedManager.Initialize called with negative seed. Converting to positive.");
+            GD.PrintErr(
+                "Warning: SeedManager.Initialize called with negative seed. Converting to positive."
+            );
 
         _seed = Math.Abs(seed);
         _initialized = true;
@@ -56,7 +61,8 @@ public partial class SeedManager : Node
 
     public void Initialize()
     {
-        if (_initialized) return;
+        if (_initialized)
+            return;
 
         _seed = System.Security.Cryptography.RandomNumberGenerator.GetInt32(0, int.MaxValue);
         _initialized = true;

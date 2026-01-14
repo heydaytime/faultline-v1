@@ -4,6 +4,10 @@ public partial class Town : Node2D
 {
     public override async void _Ready()
     {
+        AIManager.StartServer();
+        GD.Print(AIManager.Ask("I want you to tell me a joke."));
+        AIManager.StopServer();
+
         if (WorldManager.DoesSavedRelationshipsExist(SeedManager.Instance.Seed))
         {
             GD.Print("=== LOADING SAVED RELATIONSHIPS ===");

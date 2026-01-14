@@ -1,236 +1,222 @@
-using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Godot;
 
 public partial class DialogueManager : Node
 {
-	public static DialogueManager Instance { get; private set; }
+    public static DialogueManager Instance { get; private set; }
 
-	// Track conversation history per NPC
-	private Dictionary<string, List<DialogueMessage>> conversationHistory = new();
+    private Dictionary<string, List<DialogueMessage>> conversationHistory = new();
+    public string ActiveNpcId { get; private set; } = "";
+    private const int MaxHistorySize = 10;
 
-	// Currently active NPC for dialogue
-	public string ActiveNpcId { get; private set; } = "";
+    [Signal]
+    public delegate void DialogueStartedEventHandler(string npcId, string npcName, string npcRole);
 
-	// Max messages to keep in history for context
-	private const int MaxHistorySize = 10;
+    [Signal]
+    public delegate void DialogueEndedEventHandler();
 
-	[Signal]
-	public delegate void DialogueStartedEventHandler(string npcId, string npcName, string npcRole);
+    [Signal]
+    public delegate void ResponseReceivedEventHandler(string response);
 
-	[Signal]
-	public delegate void DialogueEndedEventHandler();
+    public override void _Ready()
+    {
+        if (Instance == null)
+            Instance = this;
+        else
+            QueueFree();
+    }
 
-	[Signal]
-	public delegate void ResponseReceivedEventHandler(string response);
+    public void StartDialogue(string npcId)
+    {
+        if (string.IsNullOrEmpty(npcId))
+        {
+            GD.PrintErr("Cannot start dialogue with null/empty NPC ID");
+            return;
+        }
 
-	public override void _Ready()
-	{
-		if (Instance == null)
-		{
-			Instance = this;
-		}
-		else
-		{
-			QueueFree();
-		}
-	}
+        var npc = NpcManager.Npcs.FirstOrDefault(n => n.Id == npcId);
+        if (npc == null)
+        {
+            GD.PrintErr($"NPC with ID '{npcId}' not found");
+            return;
+        }
 
-	public void StartDialogue(string npcId)
-	{
-		if (string.IsNullOrEmpty(npcId))
-		{
-			GD.PrintErr("Cannot start dialogue with null/empty NPC ID");
-			return;
-		}
+        ActiveNpcId = npcId;
 
-		var npc = NpcManager.Npcs.FirstOrDefault(n => n.Id == npcId);
-		if (npc == null)
-		{
-			GD.PrintErr($"NPC with ID '{npcId}' not found");
-			return;
-		}
+        if (!conversationHistory.ContainsKey(npcId))
+            conversationHistory[npcId] = new List<DialogueMessage>();
 
-		ActiveNpcId = npcId;
+        GD.Print($"Started dialogue with {npc.Id} ({npc.Role})");
+        EmitSignal(SignalName.DialogueStarted, npc.Id, npc.Id, npc.Role);
+    }
 
-		// Initialize conversation history if needed
-		if (!conversationHistory.ContainsKey(npcId))
-		{
-			conversationHistory[npcId] = new List<DialogueMessage>();
-		}
+    public void EndDialogue()
+    {
+        if (!string.IsNullOrEmpty(ActiveNpcId))
+        {
+            GD.Print($"Ended dialogue with {ActiveNpcId}");
+            ActiveNpcId = "";
+            EmitSignal(SignalName.DialogueEnded);
+        }
+    }
 
-		GD.Print($"Started dialogue with {npc.Id} ({npc.Role})");
-		EmitSignal(SignalName.DialogueStarted, npc.Id, npc.Id, npc.Role);
-	}
+    public void SendMessageAsync(string playerMessage)
+    {
+        _ = SendMessage(playerMessage);
+    }
 
-	public void EndDialogue()
-	{
-		if (!string.IsNullOrEmpty(ActiveNpcId))
-		{
-			GD.Print($"Ended dialogue with {ActiveNpcId}");
-			ActiveNpcId = "";
-			EmitSignal(SignalName.DialogueEnded);
-		}
-	}
+    public async Task<string> SendMessage(string playerMessage)
+    {
+        if (string.IsNullOrEmpty(ActiveNpcId))
+        {
+            GD.PrintErr("No active NPC for dialogue");
+            return "Error: No active NPC";
+        }
 
-	// GDScript-friendly wrapper that doesn't return Task
-	public void SendMessageAsync(string playerMessage)
-	{
-		_ = SendMessage(playerMessage);
-	}
+        var npc = NpcManager.Npcs.FirstOrDefault(n => n.Id == ActiveNpcId);
+        if (npc == null)
+        {
+            GD.PrintErr($"Active NPC '{ActiveNpcId}' not found");
+            return "Error: NPC not found";
+        }
 
-	public async Task<string> SendMessage(string playerMessage)
-	{
-		if (string.IsNullOrEmpty(ActiveNpcId))
-		{
-			GD.PrintErr("No active NPC for dialogue");
-			return "Error: No active NPC";
-		}
+        AddToHistory(ActiveNpcId, "Player", playerMessage);
 
-		var npc = NpcManager.Npcs.FirstOrDefault(n => n.Id == ActiveNpcId);
-		if (npc == null)
-		{
-			GD.PrintErr($"Active NPC '{ActiveNpcId}' not found");
-			return "Error: NPC not found";
-		}
+        var payload = new NpcDialoguePayload
+        {
+            Model = "Llama-3.2-3B-Instruct-Q4_K_M",
+            Stream = false,
+            PlayerInput = playerMessage,
+            NpcName = npc.Id,
+            NpcRole = npc.Role,
+            NpcRelationships = GetKeyRelationships(npc.Id, 5),
+            ConversationHistory = GetHistory(ActiveNpcId),
+        };
 
-		// Add player message to history
-		AddToHistory(ActiveNpcId, "Player", playerMessage);
+        try
+        {
+            var llamaRequest = new
+            {
+                model = payload.Model,
+                prompt = payload.Prompt,
+                max_tokens = 256,
+                temperature = payload.Options.Temperature,
+                top_p = payload.Options.TopP,
+                seed = payload.Options.Seed,
+                stream = false,
+                stop = new[] { "\n---", "----", "\nPlayer:", "\nNPC:", "(Player)", "(NPC)" },
+            };
+            string response = await LlamaServer.PostCompletionAsync(
+                new LlamaServerUrl { Endpoint = LlamaServerUrl.LlamaServerEndpoint.Completions },
+                llamaRequest
+            );
 
-		// Call Ollama
-		var payload = new NpcDialoguePayload
-		{
-			Model = "llama3.2:3b",
-			Stream = false,
-			PlayerInput = playerMessage,
-			NpcName = npc.Id,
-			NpcRole = npc.Role,
-			NpcRelationships = GetKeyRelationships(npc.Id, 5),
-			ConversationHistory = GetHistory(ActiveNpcId)
-		};
+            var obj = JsonSerializer.Deserialize<LlamaCompletionResponse>(response);
+            string? npcResponse = obj?.Choices?.FirstOrDefault()?.Text?.Trim();
 
-		try
-		{
-			string response = await Ollama.PostAsync(
-		new OllamaUrl(),
-				payload
-			);
+            if (!string.IsNullOrWhiteSpace(npcResponse))
+            {
+                AddToHistory(ActiveNpcId, npc.Id, npcResponse);
+                GD.Print($"{npc.Id}: {npcResponse}");
+                EmitSignal(SignalName.ResponseReceived, npcResponse);
+                return npcResponse;
+            }
+            else
+            {
+                GD.PrintErr("Empty response from llama-server");
+                return "...";
+            }
+        }
+        catch (Exception e)
+        {
+            GD.PrintErr($"llama-server error: {e.Message}");
+            return "[AI generation failed]";
+        }
+    }
 
-			var obj = JsonSerializer.Deserialize<OllamaResponse>(response);
+    private List<string> GetKeyRelationships(string npcId, int maxCount)
+    {
+        var relationships = new List<string>();
 
-			if (obj != null && !string.IsNullOrWhiteSpace(obj.Response))
-			{
-				string npcResponse = obj.Response.Trim();
+        foreach (var otherNpc in NpcManager.Npcs)
+        {
+            if (otherNpc.Id == npcId)
+                continue;
 
-				// Add NPC response to history
-				AddToHistory(ActiveNpcId, npc.Id, npcResponse);
+            var relationship = NpcManager.getRelationship(npcId, otherNpc.Id);
+            if (!string.IsNullOrEmpty(relationship.AIGeneratedRelationshipDescription))
+                relationships.Add(
+                    $"{otherNpc.Id}: {relationship.AIGeneratedRelationshipDescription}"
+                );
 
-				GD.Print($"{npc.Id}: {npcResponse}");
-				EmitSignal(SignalName.ResponseReceived, npcResponse);
+            if (relationships.Count >= maxCount)
+                break;
+        }
 
-				return npcResponse;
-			}
-			else
-			{
-				GD.PrintErr("Empty response from Ollama");
-				return "...";
-			}
-		}
-		catch (Exception e)
-		{
-			GD.PrintErr($"Ollama error: {e.Message}");
-			return "[AI generation failed]";
-		}
-	}
+        return relationships;
+    }
 
-	private List<string> GetKeyRelationships(string npcId, int maxCount)
-	{
-		var relationships = new List<string>();
+    private void AddToHistory(string npcId, string speaker, string message)
+    {
+        if (!conversationHistory.ContainsKey(npcId))
+            conversationHistory[npcId] = new List<DialogueMessage>();
 
-		foreach (var otherNpc in NpcManager.Npcs)
-		{
-			if (otherNpc.Id == npcId)
-				continue;
+        conversationHistory[npcId]
+            .Add(
+                new DialogueMessage
+                {
+                    Speaker = speaker,
+                    Message = message,
+                    Timestamp = DateTime.Now,
+                }
+            );
 
-			var relationship = NpcManager.getRelationship(npcId, otherNpc.Id);
+        if (conversationHistory[npcId].Count > MaxHistorySize)
+            conversationHistory[npcId] = conversationHistory[npcId]
+                .Skip(conversationHistory[npcId].Count - MaxHistorySize)
+                .ToList();
+    }
 
-			if (!string.IsNullOrEmpty(relationship.AIGeneratedRelationshipDescription))
-			{
-				relationships.Add(
-					$"{otherNpc.Id}: {relationship.AIGeneratedRelationshipDescription}"
-				);
-			}
+    private List<DialogueMessage> GetHistory(string npcId)
+    {
+        if (!conversationHistory.ContainsKey(npcId))
+            return new List<DialogueMessage>();
+        return conversationHistory[npcId];
+    }
 
-			if (relationships.Count >= maxCount)
-				break;
-		}
+    public Godot.Collections.Array GetHistoryArray(string npcId)
+    {
+        var array = new Godot.Collections.Array();
+        if (conversationHistory.ContainsKey(npcId))
+        {
+            foreach (var message in conversationHistory[npcId])
+            {
+                var dict = new Godot.Collections.Dictionary
+                {
+                    ["Speaker"] = message.Speaker,
+                    ["Message"] = message.Message,
+                    ["Timestamp"] = message.Timestamp.ToString("o"),
+                };
+                array.Add(dict);
+            }
+        }
+        return array;
+    }
 
-		return relationships;
-	}
-
-	private void AddToHistory(string npcId, string speaker, string message)
-
-	{
-		if (!conversationHistory.ContainsKey(npcId))
-		{
-			conversationHistory[npcId] = new List<DialogueMessage>();
-		}
-
-		conversationHistory[npcId].Add(new DialogueMessage
-		{
-			Speaker = speaker,
-			Message = message,
-			Timestamp = DateTime.Now
-		});
-
-		// Trim history if too long
-		if (conversationHistory[npcId].Count > MaxHistorySize)
-		{
-			conversationHistory[npcId].RemoveAt(0);
-		}
-	}
-
-	public List<DialogueMessage> GetHistory(string npcId)
-	{
-		if (conversationHistory.ContainsKey(npcId))
-		{
-			return new List<DialogueMessage>(conversationHistory[npcId]);
-		}
-		return new List<DialogueMessage>();
-	}
-
-	// GDScript-friendly version that returns Godot Array
-	public Godot.Collections.Array GetHistoryArray(string npcId)
-	{
-		var array = new Godot.Collections.Array();
-		if (conversationHistory.ContainsKey(npcId))
-		{
-			foreach (var message in conversationHistory[npcId])
-			{
-				var dict = new Godot.Collections.Dictionary();
-				dict["Speaker"] = message.Speaker;
-				dict["Message"] = message.Message;
-				array.Add(dict);
-			}
-		}
-		return array;
-	}
-
-	public void ClearHistory(string npcId)
-	{
-		if (conversationHistory.ContainsKey(npcId))
-		{
-			conversationHistory[npcId].Clear();
-		}
-	}
+    public void ClearHistory(string npcId)
+    {
+        if (conversationHistory.ContainsKey(npcId))
+            conversationHistory[npcId].Clear();
+    }
 }
 
 public class DialogueMessage
 {
-	public string Speaker { get; set; } = "";
-	public string Message { get; set; } = "";
-	public DateTime Timestamp { get; set; }
+    public string Speaker { get; set; } = "";
+    public string Message { get; set; } = "";
+    public DateTime Timestamp { get; set; }
 }

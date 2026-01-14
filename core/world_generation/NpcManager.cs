@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Godot;
@@ -61,8 +62,6 @@ public static class NpcManager
 
                     setRelationships(npc.Id, otherNpc.Id, relationship);
 
-                    // AI generated relationship summaries
-
                     string prompt =
                         $@"You are a text processor for a game.
 
@@ -109,21 +108,34 @@ OUTPUT:";
     {
         try
         {
-            string response = await Ollama.PostAsync(
-                new OllamaUrl(),
-                payload
+            var llamaRequest = new
+            {
+                model = payload.Model,
+                prompt = payload.Prompt,
+                max_tokens = 128,
+                temperature = payload.Options.Temperature,
+                top_p = payload.Options.TopP,
+                seed = payload.Options.Seed,
+                stream = false,
+            };
+
+            string response = await LlamaServer.PostCompletionAsync(
+                new LlamaServerUrl { Endpoint = LlamaServerUrl.LlamaServerEndpoint.Completions },
+                llamaRequest
             );
 
-            var obj = JsonSerializer.Deserialize<OllamaResponse>(response);
+            var obj = JsonSerializer.Deserialize<LlamaCompletionResponse>(response);
 
-            if (obj != null && !string.IsNullOrWhiteSpace(obj.Response))
+            string? text = obj?.Choices?.FirstOrDefault()?.Text?.Trim();
+
+            if (!string.IsNullOrWhiteSpace(text))
             {
-                relationship.AIGeneratedRelationshipDescription = obj.Response.Trim();
+                relationship.AIGeneratedRelationshipDescription = text;
             }
         }
         catch (Exception e)
         {
-            GD.PrintErr($"Ollama error: {e.Message}");
+            GD.PrintErr($"llama-server error: {e.Message}");
             relationship.AIGeneratedRelationshipDescription = "[AI generation failed]";
         }
     }

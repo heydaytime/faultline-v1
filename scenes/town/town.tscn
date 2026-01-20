@@ -1,6 +1,6 @@
 [gd_scene load_steps=7 format=3 uid="uid://bqcaygmjpgmfc"]
 
-[ext_resource type="Script" uid="uid://xbacmkhpbv6m" path="res://scripts/Town.cs" id="1_x5mr4"]
+[ext_resource type="Script" uid="uid://dc1lkeabybytj" path="res://scripts/Town.cs" id="1_x5mr4"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="2_player"]
 [ext_resource type="Script" path="res://scripts/npc.gd" id="3_npc"]
 [ext_resource type="PackedScene" path="res://scenes/dialogue_ui/dialogue_ui.tscn" id="5_dialogueui"]

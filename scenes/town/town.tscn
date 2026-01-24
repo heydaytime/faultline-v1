@@ -1,30 +1,68 @@
-[gd_scene load_steps=7 format=3 uid="uid://bqcaygmjpgmfc"]
+[gd_scene load_steps=10 format=3 uid="uid://bqcaygmjpgmfc"]
 
 [ext_resource type="Script" uid="uid://xbacmkhpbv6m" path="res://scripts/Town.cs" id="1_x5mr4"]
-[ext_resource type="Script" path="res://scripts/player.gd" id="2_player"]
-[ext_resource type="Script" path="res://scripts/npc.gd" id="3_npc"]
+[ext_resource type="Texture2D" uid="uid://cgho30s2jmdjf" path="res://data/world/grassland.png" id="2_v00pm"]
+[ext_resource type="Script" uid="uid://bpqxektynrhqk" path="res://scripts/npc.gd" id="3_npc"]
+[ext_resource type="Script" uid="uid://wh184u34hsui" path="res://scripts/world/change_scene.gd" id="4_6g2qn"]
+[ext_resource type="PackedScene" uid="uid://b44sohuig1vag" path="res://scenes/player/player.tscn" id="5_5vpkg"]
+[ext_resource type="Texture2D" uid="uid://d1108ttyh60nt" path="res://data/world/infirmary_building.png" id="5_6g2qn"]
 [ext_resource type="PackedScene" path="res://scenes/dialogue_ui/dialogue_ui.tscn" id="5_dialogueui"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6g2qn"]
+size = Vector2(122, 131)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_npc"]
 radius = 100.0
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
-size = Vector2(50, 50)
-
 [node name="Town" type="Node2D"]
+y_sort_enabled = true
 script = ExtResource("1_x5mr4")
 
-[node name="Background" type="ColorRect" parent="."]
-offset_left = -2228.0
-offset_top = -1816.0
-offset_right = 1772.0
-offset_bottom = 2184.0
-color = Color(0.2, 0.6, 0.2, 1)
+[node name="Background" type="Sprite2D" parent="."]
+z_index = -1
+position = Vector2(1000, 502)
+scale = Vector2(1, 1.004)
+texture = ExtResource("2_v00pm")
+metadata/_edit_lock_ = true
+
+[node name="WorldBoundry" type="StaticBody2D" parent="."]
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="WorldBoundry"]
+build_mode = 1
+polygon = PackedVector2Array(0, 0, 2000, 0, 2000, 1000, 0, 1000)
+
+[node name="Infirmary" type="StaticBody2D" parent="."]
+y_sort_enabled = true
+metadata/_edit_lock_ = true
+
+[node name="Sprite2D" type="Sprite2D" parent="Infirmary"]
+position = Vector2(1609, 304)
+texture = ExtResource("5_6g2qn")
+metadata/_edit_lock_ = true
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Infirmary"]
+polygon = PackedVector2Array(1548, 562, 1311, 562, 1311, 564, 1307, 564, 1307, 567, 1256, 567, 1256, 564, 1253, 564, 1252, 564, 1252, 561, 1249, 561, 1249, 521, 1253, 521, 1253, 509, 1256, 509, 1256, 337, 1955, 337, 1955, 509, 1959, 509, 1959, 521, 1962, 521, 1962, 562, 1959, 562, 1958, 562, 1958, 566, 1905, 566, 1905, 562, 1673, 562, 1673, 558, 1669, 558, 1669, 430, 1553, 430, 1553, 558, 1552, 558, 1552, 559, 1548, 559)
+metadata/_edit_lock_ = true
+
+[node name="Area2D" type="Area2D" parent="Infirmary"]
+position = Vector2(1608, 496)
+script = ExtResource("4_6g2qn")
+target_scene_path = "uid://bbgu2i4r5chii"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Infirmary/Area2D"]
+shape = SubResource("RectangleShape2D_6g2qn")
+metadata/_edit_lock_ = true
+
+[node name="Player" parent="." instance=ExtResource("5_5vpkg")]
+position = Vector2(596, 560)
 
 [node name="NPCs" type="Node2D" parent="."]
+visible = false
+position = Vector2(84, 499)
+metadata/_edit_lock_ = true
 
 [node name="Anna" type="Area2D" parent="NPCs"]
-position = Vector2(200, -300)
+position = Vector2(734, -26)
 script = ExtResource("3_npc")
 npc_id = "anna"
 
@@ -37,9 +75,10 @@ offset_top = -30.0
 offset_right = 30.0
 offset_bottom = 30.0
 color = Color(1, 0.3, 0.5, 1)
+metadata/_edit_use_anchors_ = true
 
 [node name="John" type="Area2D" parent="NPCs"]
-position = Vector2(-400, 200)
+position = Vector2(407, 419)
 script = ExtResource("3_npc")
 npc_id = "john"
 
@@ -52,9 +91,10 @@ offset_top = -30.0
 offset_right = 30.0
 offset_bottom = 30.0
 color = Color(0.5, 0.2, 0.8, 1)
+metadata/_edit_use_anchors_ = true
 
 [node name="Mary" type="Area2D" parent="NPCs"]
-position = Vector2(600, 400)
+position = Vector2(624, 193)
 script = ExtResource("3_npc")
 npc_id = "mary"
 
@@ -67,9 +107,10 @@ offset_top = -30.0
 offset_right = 30.0
 offset_bottom = 30.0
 color = Color(1, 0.9, 0.3, 1)
+metadata/_edit_use_anchors_ = true
 
 [node name="Alice" type="Area2D" parent="NPCs"]
-position = Vector2(-600, -400)
+position = Vector2(235, -104)
 script = ExtResource("3_npc")
 npc_id = "alice"
 
@@ -82,9 +123,10 @@ offset_top = -30.0
 offset_right = 30.0
 offset_bottom = 30.0
 color = Color(0.3, 0.9, 0.9, 1)
+metadata/_edit_use_anchors_ = true
 
 [node name="Vivian" type="Area2D" parent="NPCs"]
-position = Vector2(800, -200)
+position = Vector2(957, -1)
 script = ExtResource("3_npc")
 npc_id = "vivian"
 
@@ -97,9 +139,10 @@ offset_top = -30.0
 offset_right = 30.0
 offset_bottom = 30.0
 color = Color(0.6, 0.3, 0.9, 1)
+metadata/_edit_use_anchors_ = true
 
 [node name="David" type="Area2D" parent="NPCs"]
-position = Vector2(-200, 500)
+position = Vector2(204, 294)
 script = ExtResource("3_npc")
 npc_id = "david"
 
@@ -112,13 +155,15 @@ offset_top = -30.0
 offset_right = 30.0
 offset_bottom = 30.0
 color = Color(0.9, 0.5, 0.2, 1)
+metadata/_edit_use_anchors_ = true
 
 [node name="Andrew" type="Area2D" parent="NPCs"]
-position = Vector2(400, 100)
+position = Vector2(444, 129)
 script = ExtResource("3_npc")
 npc_id = "andrew"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="NPCs/Andrew"]
+position = Vector2(4, 16)
 shape = SubResource("CircleShape2D_npc")
 
 [node name="AndrewSprite" type="ColorRect" parent="NPCs/Andrew"]
@@ -127,9 +172,10 @@ offset_top = -30.0
 offset_right = 30.0
 offset_bottom = 30.0
 color = Color(0.8, 0.2, 0.2, 1)
+metadata/_edit_use_anchors_ = true
 
 [node name="Pearson" type="Area2D" parent="NPCs"]
-position = Vector2(-500, -100)
+position = Vector2(335, 196)
 script = ExtResource("3_npc")
 npc_id = "pearson"
 
@@ -142,21 +188,9 @@ offset_top = -30.0
 offset_right = 30.0
 offset_bottom = 30.0
 color = Color(0.4, 0.7, 0.3, 1)
-
-[node name="Player" type="CharacterBody2D" parent="."]
-position = Vector2(576, 324)
-script = ExtResource("2_player")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
-shape = SubResource("RectangleShape2D_player")
-
-[node name="PlayerSprite" type="ColorRect" parent="Player"]
-offset_left = -25.0
-offset_top = -25.0
-offset_right = 25.0
-offset_bottom = 25.0
-color = Color(0.2, 0.4, 0.8, 1)
-
-[node name="Camera2D" type="Camera2D" parent="Player"]
+metadata/_edit_use_anchors_ = true
 
 [node name="DialogueUI" parent="." instance=ExtResource("5_dialogueui")]
+visible = false
+
+[connection signal="body_entered" from="Infirmary/Area2D" to="Infirmary/Area2D" method="_on_body_entered"]

@@ -1,0 +1,39 @@
+[gd_scene load_steps=5 format=3 uid="uid://bbgu2i4r5chii"]
+
+[ext_resource type="Texture2D" uid="uid://b543r3hsvhdsx" path="res://data/world/infirmary_interior.png" id="1_s0fso"]
+[ext_resource type="PackedScene" uid="uid://b44sohuig1vag" path="res://scenes/player/player.tscn" id="2_rotn8"]
+[ext_resource type="Script" uid="uid://wh184u34hsui" path="res://scripts/world/change_scene.gd" id="2_s4ug4"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6fmyv"]
+size = Vector2(224, 16)
+
+[node name="Infirmary" type="Node2D"]
+
+[node name="Background" type="Sprite2D" parent="."]
+position = Vector2(502, 502)
+scale = Vector2(1.004, 1.004)
+texture = ExtResource("1_s0fso")
+metadata/_edit_lock_ = true
+
+[node name="StaticBody2D" type="StaticBody2D" parent="."]
+metadata/_edit_lock_ = true
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="StaticBody2D"]
+position = Vector2(4, 0)
+build_mode = 1
+polygon = PackedVector2Array(264, 968, 392, 968, 392, 1008, 616, 1008, 616, 960, 888, 960, 888, 760, 888, 728, 256, 728, 256, 480, 120, 480, 120, 856, 272, 856)
+metadata/_edit_lock_ = true
+
+[node name="Area2D" type="Area2D" parent="."]
+position = Vector2(504, 1000)
+script = ExtResource("2_s4ug4")
+target_scene_path = "uid://bqcaygmjpgmfc"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = SubResource("RectangleShape2D_6fmyv")
+metadata/_edit_lock_ = true
+
+[node name="Player" parent="." instance=ExtResource("2_rotn8")]
+position = Vector2(491, 1080)
+
+[connection signal="body_entered" from="Area2D" to="Area2D" method="_on_body_entered"]

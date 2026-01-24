@@ -1,7 +1,5 @@
-using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
-using Godot;
 
 public class PayloadOptions
 {
@@ -41,7 +39,7 @@ public class CanonPayload : BasePayload
                 if (_prefix is not null)
                     return _prefix;
 
-                using var file = FileAccess.Open(PrefixPath, FileAccess.ModeFlags.Read);
+                using var file = Godot.FileAccess.Open(PrefixPath, Godot.FileAccess.ModeFlags.Read);
 
                 if (file == null)
                 {

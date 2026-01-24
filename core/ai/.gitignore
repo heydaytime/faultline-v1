@@ -1,2 +1,3 @@
-bin/*
-models/*
+llama.cpp/
+stable-diffusion.cpp/
+models/

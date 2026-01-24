@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://2evsgf0bcovw"
-path="res://.godot/imported/test_background.jpg-275dfe5a12199cede142afe1fc8f66d2.ctex"
+uid="uid://bnka4cqphpae4"
+path="res://.godot/imported/workshop_building.png-067acff7c6c20045b3b19314b8c83195.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://data/test_background.jpg"
-dest_files=["res://.godot/imported/test_background.jpg-275dfe5a12199cede142afe1fc8f66d2.ctex"]
+source_file="res://data/world/workshop_building.png"
+dest_files=["res://.godot/imported/workshop_building.png-067acff7c6c20045b3b19314b8c83195.ctex"]
 
 [params]
 

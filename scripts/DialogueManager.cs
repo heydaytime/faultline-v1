@@ -30,11 +30,24 @@ public partial class DialogueManager : Node
             QueueFree();
     }
 
+    // Check if NPC system is ready for interactions
+    public bool IsReady()
+    {
+        return NpcManager.IsInitialized && NpcManager.Npcs != null && NpcManager.Npcs.Count > 0;
+    }
+
     public void StartDialogue(string npcId)
     {
         if (string.IsNullOrEmpty(npcId))
         {
             GD.PrintErr("Cannot start dialogue with null/empty NPC ID");
+            return;
+        }
+
+        // Check if NpcManager is initialized
+        if (NpcManager.Npcs == null || NpcManager.Npcs.Count == 0)
+        {
+            GD.PrintErr("NpcManager not yet initialized. Please wait...");
             return;
         }
 
@@ -44,11 +57,6 @@ public partial class DialogueManager : Node
             GD.PrintErr($"NPC with ID '{npcId}' not found");
             return;
         }
-
-        ActiveNpcId = npcId;
-
-        if (!conversationHistory.ContainsKey(npcId))
-            conversationHistory[npcId] = new List<DialogueMessage>();
 
         GD.Print($"Started dialogue with {npc.Id} ({npc.Role})");
         EmitSignal(SignalName.DialogueStarted, npc.Id, npc.Id, npc.Role);

@@ -40,8 +40,17 @@ func _process(delta: float) -> void:
 	var e_key_pressed = Input.is_physical_key_pressed(KEY_E)
 
 	if player_in_range and e_key_pressed and not e_key_was_pressed:
-		var dm = DialogueManager
-		if dm and dm.ActiveNpcId == "":
-			dm.StartDialogue(npc_id)
+		var dialogue_manager = DialogueManager
+		if dialogue_manager:
+			# Check if NpcManager is initialized before allowing interaction
+			if not dialogue_manager.IsReady():
+				print("NPCs are still loading, please wait...")
+				e_key_was_pressed = e_key_pressed
+				return
+
+			# Only toggle dialogue if not already in conversation
+			if dialogue_manager.ActiveNpcId == "":
+				dialogue_manager.StartDialogue(npc_id)
+			# Removed the EndDialogue on E press - let walking away handle it
 
 	e_key_was_pressed = e_key_pressed

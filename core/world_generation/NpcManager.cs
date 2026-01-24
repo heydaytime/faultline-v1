@@ -12,6 +12,7 @@ public static class NpcManager
     private static List<Relationship> allNpcRelationships = new();
 
     private static bool _initialized = false;
+    public static bool IsInitialized => _initialized;
 
     public static async Task Initialize(bool generateRelationships = true)
     {

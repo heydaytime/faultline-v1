@@ -1,3 +1,31 @@
+# IMPORTANT NEWS! NEW UPDATE 🇮🇱  (AS OF 23 JAN 26)
+
+I'm on Godot 4.4 Mono btw. dotnet Net 8.0 Just saying if there are some issues with the following steps.
+
+1. Download and Extract
+First, download the required assets and place the llama.cpp directory into the project core.
+
+Download: Click here to download the assets  https://drive.google.com/file/d/1X7lJg8dhe7YAIcW71AFetAHYQY-S3IXI/view?usp=sharing
+
+Path: Unzip the folder and move the contents so the path looks like: core/ai/llama.cpp
+
+2. Set Executable Permissions
+You need to grant execution rights to the server and watchdog scripts. Run the following commands in your terminal:
+
+```bash
+chmod +x core/ai/llama.cpp/bin/macos_arm64/llama-server
+chmod +x core/ai/llama.cpp/bin/macos_arm64/llama-watchdog
+```
+
+3. macOS Security Bypass
+If you are running on Apple Silicon, macOS may block the binaries because they are from an "unidentified developer." Run this command to remove the quarantine flag:
+
+```bash
+xattr -dr com.apple.quarantine core/ai/llama.cpp/bin/macos_arm64
+```
+
+Also if you get the uid path issue again, but the game still runs just ignore it.
+Probably delete .godot folder to reset Godot cache.
 
 # HOW THE UI SHOULD LOOK (AS OF 11 JAN 26)
 

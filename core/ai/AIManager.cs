@@ -112,7 +112,7 @@ public static class LlamaManager
 		string server = GetServerPath();
 
 		string model = ProjectSettings.GlobalizePath(
-            "res://core/ai/llama.cpp/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf"
+			"res://core/ai/llama.cpp/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf"
 		);
 
 		_hbToken = Guid.NewGuid().ToString("N");
@@ -298,7 +298,7 @@ public static class StableDiffusionManager
 		// ===== NixOS: LD_LIBRARY_PATH =====
 		string existingLd = System.Environment.GetEnvironmentVariable("LD_LIBRARY_PATH") ?? "";
 		psi.Environment["LD_LIBRARY_PATH"] =
-            "/run/opengl-driver/lib:/run/opengl-driver-32/lib"
+			"/run/opengl-driver/lib:/run/opengl-driver-32/lib"
 			+ (string.IsNullOrEmpty(existingLd) ? "" : ":" + existingLd);
 
 		// ===== Run =====

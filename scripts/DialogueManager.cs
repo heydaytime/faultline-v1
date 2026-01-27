@@ -58,6 +58,8 @@ public partial class DialogueManager : Node
             return;
         }
 
+        ActiveNpcId = npc.Id; // <-- set active NPC
+
         GD.Print($"Started dialogue with {npc.Id} ({npc.Role})");
         EmitSignal(SignalName.DialogueStarted, npc.Id, npc.Id, npc.Role);
     }

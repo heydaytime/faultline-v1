@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://6n8j48nk5m3b"]
+
+[ext_resource type="Script" path="res://scripts/InventoryManager.cs" id="1_3q7p0"]
+
+[node name="Inventory" type="CanvasLayer"]
+script = ExtResource("1_3q7p0")

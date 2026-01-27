@@ -30,6 +30,10 @@ public partial class InventoryManager : CanvasLayer
 	{
 		if (@event is InputEventKey keyEvent && keyEvent.Pressed && keyEvent.Keycode == Key.I)
 		{
+			// Don't open inventory during dialogue
+			if (!string.IsNullOrEmpty(DialogueManager.Instance?.ActiveNpcId))
+				return;
+
 			ToggleInventory();
 			GetTree().Root.SetInputAsHandled();
 		}

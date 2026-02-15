@@ -1,0 +1,59 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" uid="uid://b44sohuig1vag" path="res://scenes/player/player.tscn" id="1_player"]
+[ext_resource type="Script" uid="uid://wh184u34hsui" path="res://scripts/world/change_scene.gd" id="2_changescene"]
+[ext_resource type="Texture2D" path="res://data/world/forestPath.png" id="3_forest_bg"]
+[ext_resource type="Script" path="res://scripts/world/pickup_item.gd" id="4_pickup"]
+[ext_resource type="Texture2D" uid="uid://bh5l8jelg3u2s" path="res://data/world/gem.png" id="5_gem"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_town"]
+size = Vector2(30, 200)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_gem"]
+radius = 60.0
+
+[node name="Forest" type="Node2D"]
+
+[node name="Background" type="Sprite2D" parent="."]
+z_index = -1
+position = Vector2(512, 280)
+texture = ExtResource("3_forest_bg")
+metadata/_edit_lock_ = true
+
+[node name="WorldBoundary" type="StaticBody2D" parent="."]
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="WorldBoundary"]
+build_mode = 1
+polygon = PackedVector2Array(0, 0, 1024, 0, 1024, 0, 1024, 230, 1024, 430, 1024, 559, 1024, 559, 0, 559, 0, 559, 0, 0)
+
+[node name="ExitMarker" type="ColorRect" parent="."]
+offset_left = 1004.0
+offset_top = 270.0
+offset_right = 1024.0
+offset_bottom = 390.0
+color = Color(1, 0.85, 0.3, 0.4)
+
+[node name="TownPortal" type="Area2D" parent="."]
+position = Vector2(1034, 330)
+script = ExtResource("2_changescene")
+target_scene_path = "uid://bqcaygmjpgmfc"
+spawn_position = Vector2(80, 600)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TownPortal"]
+shape = SubResource("RectangleShape2D_town")
+
+[node name="Gem" type="Area2D" parent="."]
+position = Vector2(250, 450)
+script = ExtResource("4_pickup")
+item_name = "Gem"
+
+[node name="Sprite2D" type="Sprite2D" parent="Gem"]
+texture = ExtResource("5_gem")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Gem"]
+shape = SubResource("CircleShape2D_gem")
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(800, 500)
+
+[connection signal="body_entered" from="TownPortal" to="TownPortal" method="_on_body_entered"]

@@ -98,7 +98,6 @@ public partial class DialogueManager : Node
 
         var payload = new NpcDialoguePayload
         {
-            Model = "Llama-3.2-3B-Instruct-Q4_K_M",
             Stream = false,
             PlayerInput = playerMessage,
             NpcName = npc.Id,
@@ -111,9 +110,8 @@ public partial class DialogueManager : Node
         {
             var llamaRequest = new
             {
-                model = payload.Model,
                 prompt = payload.Prompt,
-                max_tokens = 256,
+                max_tokens = 96,
                 temperature = payload.Options.Temperature,
                 top_p = payload.Options.TopP,
                 seed = payload.Options.Seed,

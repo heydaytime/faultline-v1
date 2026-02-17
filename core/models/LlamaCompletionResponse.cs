@@ -15,9 +15,6 @@ public class LlamaCompletionResponse
     [JsonPropertyName("created")]
     public long Created { get; set; }
 
-    [JsonPropertyName("model")]
-    public string? Model { get; set; }
-
     public class Choice
     {
         [JsonPropertyName("text")]

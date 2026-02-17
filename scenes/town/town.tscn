@@ -1,8 +1,8 @@
 [gd_scene load_steps=11 format=3 uid="uid://bqcaygmjpgmfc"]
 
-[ext_resource type="Script" uid="uid://dc1lkeabybytj" path="res://scripts/Town.cs" id="1_x5mr4"]
+[ext_resource type="Script" uid="uid://k7w83moid3sb" path="res://scripts/Town.cs" id="1_x5mr4"]
 [ext_resource type="Texture2D" uid="uid://cgho30s2jmdjf" path="res://data/world/grassland.png" id="2_v00pm"]
-[ext_resource type="Script" uid="uid://csq4luk5utu2l" path="res://scripts/npc.gd" id="3_npc"]
+[ext_resource type="Script" uid="uid://chddbfagkwy7k" path="res://scripts/npc.gd" id="3_npc"]
 [ext_resource type="Script" uid="uid://wh184u34hsui" path="res://scripts/world/change_scene.gd" id="4_6g2qn"]
 [ext_resource type="PackedScene" uid="uid://b44sohuig1vag" path="res://scenes/player/player.tscn" id="5_5vpkg"]
 [ext_resource type="Texture2D" uid="uid://d1108ttyh60nt" path="res://data/world/infirmary_building.png" id="5_6g2qn"]

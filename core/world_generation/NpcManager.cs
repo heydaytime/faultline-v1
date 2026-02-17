@@ -86,7 +86,6 @@ OUTPUT:";
 
                     var payload = new CanonPayload
                     {
-                        Model = "llama3.2:3b",
                         Prompt = prompt,
                         Stream = false,
                     };
@@ -111,7 +110,6 @@ OUTPUT:";
         {
             var llamaRequest = new
             {
-                model = payload.Model,
                 prompt = payload.Prompt,
                 max_tokens = 128,
                 temperature = payload.Options.Temperature,

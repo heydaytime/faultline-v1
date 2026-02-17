@@ -6,7 +6,7 @@ public partial class Town : Node2D
 
 	public override async void _Ready()
 	{
-		LlamaManager.StartServer();
+		await LlamaManager.StartServerAsync();
 		GD.Print("\n\n=== TOWN SCENE _Ready() CALLED ===\n");
 		GD.Print("=== TOWN SCENE READY - STARTING INITIALIZATION ===");
 

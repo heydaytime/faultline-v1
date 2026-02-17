@@ -20,6 +20,12 @@ config/icon="res://icon.svg"
 DialogueManager="*res://scripts/DialogueManager.cs"
 SeedManager="*res://core/world_generation/SeedManager.cs"
 InventoryManager="*res://scripts/InventoryManager.cs"
+CombatManager="*res://scripts/combat/CombatManager.cs"
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
 
 [dotnet]
 

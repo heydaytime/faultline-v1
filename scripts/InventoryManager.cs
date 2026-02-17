@@ -34,6 +34,11 @@ public partial class InventoryManager : CanvasLayer
 			if (!string.IsNullOrEmpty(DialogueManager.Instance?.ActiveNpcId))
 				return;
 
+			// Don't open inventory on menu screen
+			var sceneName = GetTree().CurrentScene?.Name;
+			if (sceneName == "Menu" || sceneName == "Combat")
+				return;
+
 			ToggleInventory();
 			GetTree().Root.SetInputAsHandled();
 		}

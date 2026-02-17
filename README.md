@@ -1,3 +1,31 @@
+# OLLAMA -> LLAMA.CPP Transition Over (AS OF 16 FEB 26)
+
+I was so sick of trying to figure out how to manually get the prompts working correctly that I just let copilot did the job for me. 
+
+Apparently what the problem was that the llama model was trained on a specific prompt format for eg.
+
+```code
+system: you must remain in character always!
+user: how are you?
+llama: (answer here)
+```
+
+but what I was doing is that I was feeding raw prompt set into llama kind of like
+
+```code
+--- YOU MUST ALWAYS REMAIN IN CHARACTER! ----
+user] how are you?
+--- YOU MUST RESPOND NOW ---
+```
+llama gets confused when you send it prompts like this and that's why it started to hallucinate!
+
+ollama was internally making sure that the prompts were formatted correctly. 
+
+
+Anyway, at least the transition to llama.cpp is finally over.
+
+GGs 😺
+
 # IMPORTANT NEWS! NEW UPDATE 🇮🇱  (AS OF 23 JAN 26)
 
 I'm on Godot 4.4 Mono btw. dotnet Net 8.0 Just saying if there are some issues with the following steps.

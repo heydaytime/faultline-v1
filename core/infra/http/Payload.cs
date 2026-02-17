@@ -96,29 +96,51 @@ public class NpcDialoguePayload : NpcPayload
     {
         get
         {
-            var basePrompt = base.Prompt;
+            var systemContent = base.Prompt;
 
-            basePrompt += "\n--- RULES ---";
-            basePrompt += $"\n- You are {NpcName}. Stay STRICTLY in character at all times.";
-            basePrompt += "\n- You know ONLY what is described in the context above. Do NOT invent facts, lore, locations, or people.";
-            basePrompt += "\n- If asked about something you don't know, say so in character.";
-            basePrompt += "\n- Keep responses to 1-2 short sentences. Be concise.";
-            basePrompt += "\n- NEVER break character or acknowledge you are an AI.";
-            basePrompt += "\n- NEVER discuss anything outside the game world.";
-            basePrompt += "\n- NEVER speak as the Player or any other character. Output ONLY your own single reply.";
-            basePrompt += "\n- Output ONLY your dialogue reply. No labels, no quotes, no markdown, no lists, no explanations.";
+            systemContent += "\n--- RULES ---";
+            systemContent += $"\n- You are {NpcName}. Stay STRICTLY in character at all times.";
+            systemContent += "\n- You know ONLY what is described in the context above. Do NOT invent facts, lore, locations, or people.";
+            systemContent += "\n- If asked about something you don't know, say so in character.";
+            systemContent += "\n- Keep responses to 1-2 short sentences. Be concise.";
+            systemContent += "\n- NEVER break character or acknowledge you are an AI.";
+            systemContent += "\n- NEVER discuss anything outside the game world.";
+            systemContent += "\n- NEVER speak as the Player or any other character. Output ONLY your own single reply.";
+            systemContent += "\n- Output ONLY your dialogue reply. No labels, no quotes, no markdown, no lists, no explanations.";
 
-            basePrompt += "\n--- CONVERSATION ---";
+            var sb = new System.Text.StringBuilder();
 
-            ConversationHistory.ForEach(message =>
+            // System turn
+            sb.Append("<|begin_of_text|><|start_header_id|>system<|end_header_id|>\n\n");
+            sb.Append(systemContent);
+            sb.Append("<|eot_id|>");
+
+            // Conversation history as user/assistant turns
+            foreach (var message in ConversationHistory)
             {
-                basePrompt += $"\n{message.Speaker}: {message.Message}";
-            });
+                if (message.Speaker == "Player")
+                {
+                    sb.Append("<|start_header_id|>user<|end_header_id|>\n\n");
+                    sb.Append(message.Message);
+                    sb.Append("<|eot_id|>");
+                }
+                else
+                {
+                    sb.Append("<|start_header_id|>assistant<|end_header_id|>\n\n");
+                    sb.Append(message.Message);
+                    sb.Append("<|eot_id|>");
+                }
+            }
 
-            basePrompt += $"\nPlayer: {PlayerInput}";
-            basePrompt += $"\n{NpcName}:";
+            // Current player input
+            sb.Append("<|start_header_id|>user<|end_header_id|>\n\n");
+            sb.Append(PlayerInput);
+            sb.Append("<|eot_id|>");
 
-            return basePrompt;
+            // Prompt assistant to respond
+            sb.Append("<|start_header_id|>assistant<|end_header_id|>\n\n");
+
+            return sb.ToString();
         }
     }
 }

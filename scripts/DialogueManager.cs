@@ -116,7 +116,7 @@ public partial class DialogueManager : Node
                 top_p = payload.Options.TopP,
                 seed = payload.Options.Seed,
                 stream = false,
-                stop = new[] { "\n---", "----", "\nPlayer:", "\nNPC:", "(Player)", "(NPC)" },
+                stop = new[] { "<|eot_id|>", "\n---", "----", "\nPlayer:", "Player:", "\nNPC:", "(Player)", "(NPC)" },
             };
             string response = await LlamaServer.PostCompletionAsync(
                 new LlamaServerUrl { Endpoint = LlamaServerUrl.LlamaServerEndpoint.Completions },

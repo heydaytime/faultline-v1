@@ -59,6 +59,49 @@ public class CanonPayload : BasePayload
 	}
 }
 
+public class NpcRelationshipPayload : CanonPayload
+{
+	public Relationship Relationship { private get; init; } = new();
+	public override string Prompt
+	{
+		get
+		{
+			// temporarily removing basePrompt from NpcRelationshipPayload TODO
+			var basePrompt = base.Prompt;
+
+			var systemContent = $@"You are a text processor for a game.
+STRICT TASK:
+You will be given a relationship description.
+Your ONLY job is to replace text inside parentheses() with a believable detail.
+
+ABSOLUTE RULES:
+- Do NOT change names
+- Do NOT change who feels what toward whom
+- Do NOT add or remove sentences
+- Do NOT reword anything outside parentheses
+- Do NOT add labels, prefixes, or quotes
+- Do NOT explain anything
+- Output ONLY the final sentence(s)
+
+INPUT(DO NOT MODIFY EXCEPT PARENTHESES):
+{Relationship.RelationshipSummary}
+
+OUTPUT: ";
+
+
+			var sb = new System.Text.StringBuilder();
+
+			sb.Append("<|begin_of_text|><|start_header_id|>system<|end_header_id|>\n\n");
+			sb.Append(systemContent);
+			sb.Append("<|eot_id|>");
+
+			sb.Append("<|start_header_id|>assistant<|end_header_id|>\n\n");
+
+			return sb.ToString();
+
+		}
+	}
+}
 
 public abstract class PlayerPayload : CanonPayload
 {
@@ -67,6 +110,7 @@ public abstract class PlayerPayload : CanonPayload
 	{
 		get
 		{
+			// temporarily removing basePrompt from PlayerPayload TODO
 			var basePrompt = base.Prompt;
 			basePrompt = "\n--- PLAYER CONTEXT ---\nYou are the Player, an adventurer in Ashfall.";
 			return basePrompt;
@@ -77,7 +121,6 @@ public abstract class PlayerPayload : CanonPayload
 
 public class PlayerDialoguePayload : PlayerPayload
 {
-
 	public string PlayerInput { private get; init; } = "NONE";
 
 	public override string Prompt
@@ -86,18 +129,17 @@ public class PlayerDialoguePayload : PlayerPayload
 		{
 			var systemContent = base.Prompt;
 
-			systemContent = "### ROLE: DIALOGUE REFINER";
+			systemContent += "### ROLE: DIALOGUE REFINER";
 			systemContent += "\n- ACT AS A GRAMMAR AND TONE FILTER. You do not converse. You do not answer questions.";
 			systemContent += "\n- GOAL: Clean up raw player input (slang, typos, internet-speak) into clear, immersive, properly formatted dialogue.";
-
 			systemContent += "\n\n### MANDATORY RULES:";
 			systemContent += "\n1. NO HALLUCINATIONS: Do NOT add information not present in the input. If they ask a general question, keep it a general question.";
 			systemContent += "\n2. PRESERVE MEANING: Keep the exact intent. If they say 'something interesting,' use those exact words or direct synonyms.";
 			systemContent += "\n3. TONE: Professional, immersive, and clear. Remove 'lol', 'lmao', and 'u'. Fix all grammar and punctuation.";
 			systemContent += "\n4. ERROR HANDLING: If the input is total gibberish, output: *clears throat* ...Never mind.";
-
 			systemContent += "\n\n### STRICT OUTPUT FORMAT:";
 			systemContent += "\n- Output ONLY the refined dialogue. No quotes, labels, or stage directions.";
+
 
 			var sb = new System.Text.StringBuilder();
 
@@ -109,6 +151,7 @@ public class PlayerDialoguePayload : PlayerPayload
 			sb.Append(PlayerInput);
 			sb.Append("<|eot_id|>");
 
+			// STOP HERE: Let the AI fill in the space after the header
 			sb.Append("<|start_header_id|>assistant<|end_header_id|>\n\n");
 
 			return sb.ToString();

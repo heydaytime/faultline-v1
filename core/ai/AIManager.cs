@@ -113,7 +113,8 @@ public static class LlamaManager
 		string server = GetServerPath();
 
 		string model = ProjectSettings.GlobalizePath(
-			"res://core/ai/llama.cpp/models/Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf"
+// "res://core/ai/llama.cpp/models/Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf"
+"Llama-3.2-3B-Instruct-Q4_K_M.gguf"
 		);
 
 		// Debug: check if files actually exist on disk

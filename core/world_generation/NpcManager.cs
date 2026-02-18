@@ -63,30 +63,9 @@ public static class NpcManager
 
                     setRelationships(npc.Id, otherNpc.Id, relationship);
 
-                    string prompt =
-                        $@"You are a text processor for a game.
-
-STRICT TASK:
-You will be given a relationship description.
-Your ONLY job is to replace text inside parentheses () with a believable detail.
-
-ABSOLUTE RULES:
-- Do NOT change names
-- Do NOT change who feels what toward whom
-- Do NOT add or remove sentences
-- Do NOT reword anything outside parentheses
-- Do NOT add labels, prefixes, or quotes
-- Do NOT explain anything
-- Output ONLY the final sentence(s)
-
-INPUT (DO NOT MODIFY EXCEPT PARENTHESES):
-{relationship.RelationshipSummary}
-
-OUTPUT:";
-
-                    var payload = new CanonPayload
+                    var payload = new NpcRelationshipPayload
                     {
-                        Prompt = prompt,
+                        Relationship = relationship,
                         Stream = false,
                     };
 
@@ -115,7 +94,7 @@ OUTPUT:";
                 temperature = payload.Options.Temperature,
                 top_p = payload.Options.TopP,
                 seed = payload.Options.Seed,
-                stream = false,
+                stream = payload.Stream,
             };
 
             string response = await LlamaServer.PostCompletionAsync(

@@ -97,8 +97,7 @@ public partial class DialogueManager : Node
 		GD.Print($"Player: {playerMessage}");
 		GD.Print($"Putting it through AI synthesizer...");
 		playerMessage = await AISynthesizer.Synthesize(playerMessage);
-		// Colored GD Print of the synthesized message
-		GD.Print($"[color=cyan]Synthesized Player Message:[/color] {playerMessage}");
+		GD.Print($"Synthesized Player Message:{playerMessage}");
 
 
 		AddToHistory(ActiveNpcId, "Player", playerMessage);

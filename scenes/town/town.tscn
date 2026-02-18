@@ -1,12 +1,20 @@
-[gd_scene load_steps=11 format=3 uid="uid://bqcaygmjpgmfc"]
+[gd_scene load_steps=19 format=3 uid="uid://bqcaygmjpgmfc"]
 
-[ext_resource type="Script" uid="uid://k7w83moid3sb" path="res://scripts/Town.cs" id="1_x5mr4"]
+[ext_resource type="Script" uid="uid://dc1lkeabybytj" path="res://scripts/Town.cs" id="1_x5mr4"]
 [ext_resource type="Texture2D" uid="uid://cgho30s2jmdjf" path="res://data/world/grassland.png" id="2_v00pm"]
-[ext_resource type="Script" uid="uid://chddbfagkwy7k" path="res://scripts/npc.gd" id="3_npc"]
+[ext_resource type="Script" uid="uid://csq4luk5utu2l" path="res://scripts/npc.gd" id="3_npc"]
 [ext_resource type="Script" uid="uid://wh184u34hsui" path="res://scripts/world/change_scene.gd" id="4_6g2qn"]
 [ext_resource type="PackedScene" uid="uid://b44sohuig1vag" path="res://scenes/player/player.tscn" id="5_5vpkg"]
 [ext_resource type="Texture2D" uid="uid://d1108ttyh60nt" path="res://data/world/infirmary_building.png" id="5_6g2qn"]
 [ext_resource type="PackedScene" path="res://scenes/dialogue_ui/dialogue_ui.tscn" id="5_dialogueui"]
+[ext_resource type="Texture2D" uid="uid://didkihsdhj2tg" path="res://data/npcs/anna.png" id="6_anna"]
+[ext_resource type="Texture2D" uid="uid://qdd66xm0xgc5" path="res://data/npcs/john.png" id="7_john"]
+[ext_resource type="Texture2D" uid="uid://daylh8r8ywgjp" path="res://data/npcs/mary.png" id="8_mary"]
+[ext_resource type="Texture2D" uid="uid://d1twt1xwdxta8" path="res://data/npcs/alice.png" id="9_alice"]
+[ext_resource type="Texture2D" uid="uid://ctrj8kx16cnmn" path="res://data/npcs/vivian.png" id="10_vivian"]
+[ext_resource type="Texture2D" uid="uid://dr42yti51knmb" path="res://data/npcs/david.png" id="11_david"]
+[ext_resource type="Texture2D" uid="uid://gruws442trxy" path="res://data/npcs/andrew.png" id="12_andrew"]
+[ext_resource type="Texture2D" uid="uid://d4d53av0e3e48" path="res://data/npcs/pearson.png" id="13_pearson"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6g2qn"]
 size = Vector2(122, 131)
@@ -87,13 +95,9 @@ npc_id = "anna"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="NPCs/Anna"]
 shape = SubResource("CircleShape2D_npc")
 
-[node name="AnnaSprite" type="ColorRect" parent="NPCs/Anna"]
-offset_left = -30.0
-offset_top = -30.0
-offset_right = 30.0
-offset_bottom = 30.0
-color = Color(1, 0.3, 0.5, 1)
-metadata/_edit_use_anchors_ = true
+[node name="AnnaSprite" type="Sprite2D" parent="NPCs/Anna"]
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("6_anna")
 
 [node name="John" type="Area2D" parent="NPCs"]
 position = Vector2(407, 419)
@@ -103,13 +107,9 @@ npc_id = "john"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="NPCs/John"]
 shape = SubResource("CircleShape2D_npc")
 
-[node name="JohnSprite" type="ColorRect" parent="NPCs/John"]
-offset_left = -30.0
-offset_top = -30.0
-offset_right = 30.0
-offset_bottom = 30.0
-color = Color(0.5, 0.2, 0.8, 1)
-metadata/_edit_use_anchors_ = true
+[node name="JohnSprite" type="Sprite2D" parent="NPCs/John"]
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("7_john")
 
 [node name="Mary" type="Area2D" parent="NPCs"]
 position = Vector2(624, 193)
@@ -119,13 +119,9 @@ npc_id = "mary"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="NPCs/Mary"]
 shape = SubResource("CircleShape2D_npc")
 
-[node name="MarySprite" type="ColorRect" parent="NPCs/Mary"]
-offset_left = -30.0
-offset_top = -30.0
-offset_right = 30.0
-offset_bottom = 30.0
-color = Color(1, 0.9, 0.3, 1)
-metadata/_edit_use_anchors_ = true
+[node name="MarySprite" type="Sprite2D" parent="NPCs/Mary"]
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("8_mary")
 
 [node name="Alice" type="Area2D" parent="NPCs"]
 position = Vector2(235, -104)
@@ -135,13 +131,9 @@ npc_id = "alice"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="NPCs/Alice"]
 shape = SubResource("CircleShape2D_npc")
 
-[node name="AliceSprite" type="ColorRect" parent="NPCs/Alice"]
-offset_left = -30.0
-offset_top = -30.0
-offset_right = 30.0
-offset_bottom = 30.0
-color = Color(0.3, 0.9, 0.9, 1)
-metadata/_edit_use_anchors_ = true
+[node name="AliceSprite" type="Sprite2D" parent="NPCs/Alice"]
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("9_alice")
 
 [node name="Vivian" type="Area2D" parent="NPCs"]
 position = Vector2(957, -1)
@@ -151,13 +143,9 @@ npc_id = "vivian"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="NPCs/Vivian"]
 shape = SubResource("CircleShape2D_npc")
 
-[node name="VivianSprite" type="ColorRect" parent="NPCs/Vivian"]
-offset_left = -30.0
-offset_top = -30.0
-offset_right = 30.0
-offset_bottom = 30.0
-color = Color(0.6, 0.3, 0.9, 1)
-metadata/_edit_use_anchors_ = true
+[node name="VivianSprite" type="Sprite2D" parent="NPCs/Vivian"]
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("10_vivian")
 
 [node name="David" type="Area2D" parent="NPCs"]
 position = Vector2(204, 294)
@@ -167,13 +155,9 @@ npc_id = "david"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="NPCs/David"]
 shape = SubResource("CircleShape2D_npc")
 
-[node name="DavidSprite" type="ColorRect" parent="NPCs/David"]
-offset_left = -30.0
-offset_top = -30.0
-offset_right = 30.0
-offset_bottom = 30.0
-color = Color(0.9, 0.5, 0.2, 1)
-metadata/_edit_use_anchors_ = true
+[node name="DavidSprite" type="Sprite2D" parent="NPCs/David"]
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("11_david")
 
 [node name="Andrew" type="Area2D" parent="NPCs"]
 position = Vector2(444, 129)
@@ -184,13 +168,9 @@ npc_id = "andrew"
 position = Vector2(4, 16)
 shape = SubResource("CircleShape2D_npc")
 
-[node name="AndrewSprite" type="ColorRect" parent="NPCs/Andrew"]
-offset_left = -30.0
-offset_top = -30.0
-offset_right = 30.0
-offset_bottom = 30.0
-color = Color(0.8, 0.2, 0.2, 1)
-metadata/_edit_use_anchors_ = true
+[node name="AndrewSprite" type="Sprite2D" parent="NPCs/Andrew"]
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("12_andrew")
 
 [node name="Pearson" type="Area2D" parent="NPCs"]
 position = Vector2(335, 196)
@@ -200,13 +180,9 @@ npc_id = "pearson"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="NPCs/Pearson"]
 shape = SubResource("CircleShape2D_npc")
 
-[node name="PearsonSprite" type="ColorRect" parent="NPCs/Pearson"]
-offset_left = -30.0
-offset_top = -30.0
-offset_right = 30.0
-offset_bottom = 30.0
-color = Color(0.4, 0.7, 0.3, 1)
-metadata/_edit_use_anchors_ = true
+[node name="PearsonSprite" type="Sprite2D" parent="NPCs/Pearson"]
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("13_pearson")
 
 [node name="DialogueUI" parent="." instance=ExtResource("5_dialogueui")]
 

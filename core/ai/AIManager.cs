@@ -154,13 +154,13 @@ public static class LlamaManager
 		// Log stdout/stderr in background so we can see what's happening
 		_server.OutputDataReceived += (s, e) =>
 		{
-			if (!string.IsNullOrEmpty(e.Data))
-				GD.Print($"[AI stdout] {e.Data}");
+			// if (!string.IsNullOrEmpty(e.Data))
+			// GD.Print($"[AI stdout] {e.Data}");
 		};
 		_server.ErrorDataReceived += (s, e) =>
 		{
-			if (!string.IsNullOrEmpty(e.Data))
-				GD.Print($"[AI stderr] {e.Data}");
+			// if (!string.IsNullOrEmpty(e.Data))
+			// 	GD.Print($"[AI stderr] {e.Data}");
 		};
 		_server.BeginOutputReadLine();
 		_server.BeginErrorReadLine();
@@ -198,4 +198,4 @@ public static class LlamaManager
 
 		throw new Exception("Failed to start AI server.");
 	}
-	}
+}

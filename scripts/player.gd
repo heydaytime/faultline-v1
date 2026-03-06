@@ -51,7 +51,7 @@ func _input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			$Camera2D.zoom = ($Camera2D.zoom - Vector2(0.1, 0.1)).clamp(Vector2(0.5, 0.5), Vector2(3.0, 3.0))
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	if InventoryManager.IsOpen:
 		velocity = Vector2.ZERO
 		move_and_slide()

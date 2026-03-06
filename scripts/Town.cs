@@ -73,5 +73,5 @@ public partial class Town : Node2D
 		}
 	}
 
-	public override void _Process(double delta) { }
+	public override void _Process(double _delta) { }
 }

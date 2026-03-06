@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dc1lkeabybytj" path="res://scripts/Town.cs" id="1_x5mr4"]
 [ext_resource type="Texture2D" uid="uid://cgho30s2jmdjf" path="res://data/world/grassland.png" id="2_v00pm"]
-[ext_resource type="Script" uid="uid://csq4luk5utu2l" path="res://scripts/npc.gd" id="3_npc"]
+[ext_resource type="Script" uid="uid://b72tfxr2dup3f" path="res://scripts/npc.gd" id="3_npc"]
 [ext_resource type="Script" uid="uid://wh184u34hsui" path="res://scripts/world/change_scene.gd" id="4_6g2qn"]
 [ext_resource type="PackedScene" uid="uid://b44sohuig1vag" path="res://scenes/player/player.tscn" id="5_5vpkg"]
 [ext_resource type="Texture2D" uid="uid://d1108ttyh60nt" path="res://data/world/infirmary_building.png" id="5_6g2qn"]
@@ -181,6 +181,3 @@ scale = Vector2(0.3, 0.3)
 texture = ExtResource("13_pearson")
 
 [node name="DialogueUI" parent="." instance=ExtResource("5_dialogueui")]
-
-[connection signal="body_entered" from="Infirmary/Area2D" to="Infirmary/Area2D" method="_on_body_entered"]
-[connection signal="body_entered" from="ForestPortal" to="ForestPortal" method="_on_body_entered"]

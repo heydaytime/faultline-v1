@@ -395,7 +395,7 @@ public partial class InventoryManager : CanvasLayer
 		container.AddChild(separator);
 
 		var allQuests = QuestManager.Instance?.ActiveQuests ?? new List<Quest>();
-		var quests = allQuests.FindAll(q => !q.IsComplete);
+		var quests = allQuests.FindAll(q => q.Status != QuestStatus.Complete && q.Status != QuestStatus.Failed);
 
 		if (quests.Count == 0)
 		{
@@ -416,10 +416,11 @@ public partial class InventoryManager : CanvasLayer
 				container.AddChild(questBox);
 
 				var questName = new Label();
-				questName.Text = (quest.IsComplete ? "[DONE] " : ">> ") + quest.Name;
+				bool isDone = quest.Status == QuestStatus.Complete;
+				questName.Text = (isDone ? "[DONE] " : ">> ") + quest.Name;
 				questName.AddThemeFontOverride("font", customFont);
 				questName.AddThemeFontSizeOverride("font_size", 11);
-				questName.AddThemeColorOverride("font_color", quest.IsComplete ? new Color(0.5f, 0.8f, 0.5f) : GoldText);
+				questName.AddThemeColorOverride("font_color", isDone ? new Color(0.5f, 0.8f, 0.5f) : GoldText);
 				questName.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 				questBox.AddChild(questName);
 

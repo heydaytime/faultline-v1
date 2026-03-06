@@ -6,26 +6,131 @@ public partial class QuestManager : Node
 	private static QuestManager? _instance;
 	public static QuestManager? Instance => _instance;
 
-	public List<Quest> ActiveQuests { get; private set; } = new List<Quest>();
+	public List<Quest> ActiveQuests { get; private set; } = new();
+	private Dictionary<string, bool> _flags = new();
+
+	private const string SavePath = "user://quest_flags.cfg";
 
 	public override void _Ready()
 	{
 		if (_instance != null) { QueueFree(); return; }
 		_instance = this;
 
-		ActiveQuests.Add(new Quest(
-			"Obtain the Red Gemstone",
-			"Find and obtain the mysterious red gemstone."
-		));
-
+		LoadFlags();
 		GD.Print("QuestManager ready!");
 	}
+
+	private void SaveFlags()
+	{
+		var cfg = new ConfigFile();
+		foreach (var kv in _flags)
+			cfg.SetValue("flags", kv.Key, kv.Value);
+		cfg.Save(SavePath);
+	}
+
+	private void LoadFlags()
+	{
+		var cfg = new ConfigFile();
+		if (cfg.Load(SavePath) != Error.Ok) return;
+		foreach (string key in cfg.GetSectionKeys("flags"))
+			_flags[key] = (bool)cfg.GetValue("flags", key);
+		GD.Print($"[QuestManager] Loaded {_flags.Count} flags from save.");
+	}
+
+	// --- Flag system ---
+
+	public void SetFlag(string flag)
+	{
+		_flags[flag] = true;
+		GD.Print($"[QuestManager] Flag set: {flag}");
+		SaveFlags();
+		EvaluateAllQuests();
+	}
+
+	public bool GetFlag(string flag) => _flags.GetValueOrDefault(flag, false);
+
+	// --- Quest management ---
+
+	public void AddQuest(Quest quest)
+	{
+		ActiveQuests.Add(quest);
+		GD.Print($"[QuestManager] Quest added: {quest.Name}");
+		EvaluateAllQuests();
+	}
+
+	private void EvaluateAllQuests()
+	{
+		foreach (var quest in ActiveQuests)
+		{
+			if (quest.Status == QuestStatus.Complete || quest.Status == QuestStatus.Failed)
+				continue;
+
+			if (!quest.Stages.TryGetValue(quest.CurrentStageId, out var stage))
+				continue;
+
+			foreach (var transition in stage.Transitions)
+			{
+				if (_flags.GetValueOrDefault(transition.RequiredFlag, false))
+				{
+					GD.Print($"[QuestManager] '{quest.Name}' advanced: {quest.CurrentStageId} → {transition.NextStageId}");
+					quest.CurrentStageId = transition.NextStageId;
+
+					if (transition.NextStageId == "complete")
+					{
+						quest.Status = QuestStatus.Complete;
+						ShowCompleteBanner(quest.Name);
+					}
+					else if (transition.NextStageId == "failed")
+					{
+						quest.Status = QuestStatus.Failed;
+					}
+					else
+					{
+						quest.Status = QuestStatus.InProgress;
+					}
+					break;
+				}
+			}
+		}
+	}
+
+	// --- Dialogue integration ---
+
+	public void CheckDialogueForFlags(string npcId, string playerMessage, string npcResponse)
+	{
+		// Override this pattern per-quest or expand here as quests are added.
+		// Example: flag when certain topics come up in conversation.
+		var combined = (playerMessage + " " + npcResponse).ToLower();
+
+		// Placeholder: future quests register their own keyword → flag mappings
+		foreach (var mapping in _dialogueFlagMappings)
+		{
+			if ((mapping.NpcId == null || mapping.NpcId == npcId)
+				&& combined.Contains(mapping.Keyword)
+				&& !GetFlag(mapping.Flag))
+			{
+				SetFlag(mapping.Flag);
+			}
+		}
+	}
+
+	private List<DialogueFlagMapping> _dialogueFlagMappings = new();
+
+	public void RegisterDialogueFlag(string keyword, string flag, string? npcId = null)
+	{
+		_dialogueFlagMappings.Add(new DialogueFlagMapping { Keyword = keyword, Flag = flag, NpcId = npcId });
+	}
+
+	// --- Legacy compat ---
 
 	public void CompleteQuest(string questName)
 	{
 		var quest = ActiveQuests.Find(q => q.Name == questName);
 		if (quest != null)
-			quest.IsComplete = true;
+		{
+			quest.Status = QuestStatus.Complete;
+			quest.CurrentStageId = "complete";
+		}
 	}
 
 	public void ShowCompleteBanner(string questName)
@@ -97,16 +202,34 @@ public partial class QuestManager : Node
 	}
 }
 
+public enum QuestStatus { NotStarted, InProgress, Complete, Failed }
+
+public class QuestStage
+{
+	public string Id = "";
+	public string Description = "";
+	public List<QuestTransition> Transitions = new();
+}
+
+public class QuestTransition
+{
+	public string RequiredFlag = "";
+	public string NextStageId = "";
+}
+
 public class Quest
 {
-	public string Name;
-	public string Description;
-	public bool IsComplete;
+	public string Id = "";
+	public string Name = "";
+	public string Description = "";
+	public QuestStatus Status = QuestStatus.NotStarted;
+	public string CurrentStageId = "not_started";
+	public Dictionary<string, QuestStage> Stages = new();
+}
 
-	public Quest(string name, string description)
-	{
-		Name = name;
-		Description = description;
-		IsComplete = false;
-	}
+public class DialogueFlagMapping
+{
+	public string Keyword = "";
+	public string Flag = "";
+	public string? NpcId = null;
 }

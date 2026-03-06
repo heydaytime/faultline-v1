@@ -135,6 +135,7 @@ public partial class DialogueManager : Node
 			{
 				AddToHistory(ActiveNpcId, npc.Id, npcResponse);
 				GD.Print($"{npc.Id}: {npcResponse}");
+				QuestManager.Instance?.CheckDialogueForFlags(ActiveNpcId, playerMessage, npcResponse);
 				EmitSignal(SignalName.ResponseReceived, npcResponse);
 				return npcResponse;
 			}

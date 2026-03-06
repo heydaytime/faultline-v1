@@ -28,6 +28,7 @@ metadata/_edit_lock_ = true
 position = Vector2(504, 1000)
 script = ExtResource("2_s4ug4")
 target_scene_path = "uid://bqcaygmjpgmfc"
+show_glow = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
 shape = SubResource("RectangleShape2D_6fmyv")

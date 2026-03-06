@@ -132,6 +132,13 @@ func _on_dialogue_ended() -> void:
 	scroll_container.scroll_vertical = int(scroll_container.get_v_scroll_bar().max_value)
 
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		if dialogue_panel.visible:
+			dialogue_manager.EndDialogue()
+			get_viewport().set_input_as_handled()
+
+
 func _on_send_button_pressed() -> void:
 	_send_message()
 

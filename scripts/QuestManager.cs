@@ -9,7 +9,7 @@ public partial class QuestManager : Node
 	public List<Quest> ActiveQuests { get; private set; } = new();
 	private Dictionary<string, bool> _flags = new();
 
-	private const string SavePath = "user://quest_flags.cfg";
+	public const string SavePath = "user://save.cfg";
 
 	public override void _Ready()
 	{
@@ -17,12 +17,24 @@ public partial class QuestManager : Node
 		_instance = this;
 
 		LoadFlags();
+		RegisterGemstoneQuest();
 		GD.Print("QuestManager ready!");
 	}
 
-	private void SaveFlags()
+	// --- Shared save file access ---
+
+	public static ConfigFile LoadSave()
 	{
 		var cfg = new ConfigFile();
+		cfg.Load(SavePath); // silently ignores missing file
+		return cfg;
+	}
+
+	// --- Flag persistence ---
+
+	private void SaveFlags()
+	{
+		var cfg = LoadSave();
 		foreach (var kv in _flags)
 			cfg.SetValue("flags", kv.Key, kv.Value);
 		cfg.Save(SavePath);
@@ -30,11 +42,106 @@ public partial class QuestManager : Node
 
 	private void LoadFlags()
 	{
-		var cfg = new ConfigFile();
-		if (cfg.Load(SavePath) != Error.Ok) return;
+		var cfg = LoadSave();
+		if (!cfg.HasSection("flags")) return;
 		foreach (string key in cfg.GetSectionKeys("flags"))
 			_flags[key] = (bool)cfg.GetValue("flags", key);
-		GD.Print($"[QuestManager] Loaded {_flags.Count} flags from save.");
+		GD.Print($"[QuestManager] Loaded {_flags.Count} flags.");
+	}
+
+	// --- Player HP persistence ---
+
+	public void SavePlayerHp(int hp)
+	{
+		var cfg = LoadSave();
+		cfg.SetValue("player", "hp", hp);
+		cfg.Save(SavePath);
+	}
+
+	public int LoadPlayerHp(int defaultHp) =>
+		(int)LoadSave().GetValue("player", "hp", defaultHp);
+
+	public void SavePlayerCharge(int charge)
+	{
+		var cfg = LoadSave();
+		cfg.SetValue("player", "charge", charge);
+		cfg.Save(SavePath);
+	}
+
+	public int LoadPlayerCharge(int defaultCharge) =>
+		(int)LoadSave().GetValue("player", "charge", defaultCharge);
+
+	// --- World reset ---
+
+	public void ResetWorld()
+	{
+		// Clear all flags and reset quest states
+		_flags.Clear();
+		foreach (var quest in ActiveQuests)
+		{
+			quest.Status = QuestStatus.NotStarted;
+			quest.CurrentStageId = "not_started";
+		}
+
+		// Wipe save file and write clean player stats
+		var cfg = new ConfigFile();
+		cfg.SetValue("player", "hp", 500);
+		cfg.SetValue("player", "charge", 100);
+		cfg.Save(SavePath);
+
+		// Clear inventory and dialogue history
+		InventoryManager.GetInstance()?.ClearAllItems();
+		DialogueManager.Instance?.ClearAllHistory();
+
+		GD.Print("[QuestManager] World reset.");
+	}
+
+	// --- Built-in quests ---
+
+	private void RegisterGemstoneQuest()
+	{
+		var quest = new Quest
+		{
+			Id = "red_gemstone",
+			Name = "Obtain the Red Gemstone",
+			Description = "Somewhere in the forest lies a mysterious red gemstone.",
+			Stages = new Dictionary<string, QuestStage>
+			{
+				["not_started"] = new QuestStage
+				{
+					Id = "not_started",
+					Description = "You haven't heard about the gemstone yet.",
+					Transitions = new List<QuestTransition>
+					{
+						new QuestTransition { RequiredFlag = "gemstone_mentioned", NextStageId = "investigating" }
+					}
+				},
+				["investigating"] = new QuestStage
+				{
+					Id = "investigating",
+					Description = "Search the forest for the red gemstone.",
+					Transitions = new List<QuestTransition>
+					{
+						new QuestTransition { RequiredFlag = "gemstone_picked_up", NextStageId = "complete" }
+					}
+				}
+			}
+		};
+
+		// Restore state from saved flags
+		if (GetFlag("gemstone_picked_up"))
+		{
+			quest.Status = QuestStatus.Complete;
+			quest.CurrentStageId = "complete";
+		}
+		else if (GetFlag("gemstone_mentioned"))
+		{
+			quest.Status = QuestStatus.InProgress;
+			quest.CurrentStageId = "investigating";
+		}
+
+		ActiveQuests.Add(quest);
+		RegisterDialogueFlag("gemstone", "gemstone_mentioned");
 	}
 
 	// --- Flag system ---
@@ -78,7 +185,6 @@ public partial class QuestManager : Node
 					if (transition.NextStageId == "complete")
 					{
 						quest.Status = QuestStatus.Complete;
-						ShowCompleteBanner(quest.Name);
 					}
 					else if (transition.NextStageId == "failed")
 					{

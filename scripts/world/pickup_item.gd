@@ -53,7 +53,6 @@ func pickup() -> void:
 
 	if item_name == "Red Gemstone":
 		QuestManager.SetFlag("gemstone_picked_up")
-		QuestManager.CompleteQuest("Obtain the Red Gemstone")
 		QuestManager.ShowCompleteBanner("Obtain the Red Gemstone")
 
 	queue_free()

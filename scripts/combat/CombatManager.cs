@@ -36,13 +36,15 @@ public partial class CombatManager : Node
 
 	public void StartCombat()
 	{
+		int savedHp = QuestManager.Instance?.LoadPlayerHp(500) ?? 500;
+		int savedCharge = QuestManager.Instance?.LoadPlayerCharge(100) ?? 100;
 		Player = new Combatant
 		{
 			Name = "Player",
 			MaxHp = 500,
-			Hp = 500,
+			Hp = savedHp,
 			MaxCharge = 100,
-			Charge = 100,
+			Charge = savedCharge,
 			AttackBuffMultiplier = 1.0f,
 			AttackBuffTurns = 0,
 			Moves = new List<Move>
@@ -172,10 +174,14 @@ public partial class CombatManager : Node
 				GD.Print("Player wins!");
 				var inventory = InventoryManager.GetInstance();
 				inventory?.AddItem("Ferosyl Shard", 1);
+				QuestManager.Instance?.SavePlayerHp(Player.Hp);
+				QuestManager.Instance?.SavePlayerCharge(Player.Charge);
 			}
 			else
 			{
 				GD.Print("Player loses!");
+				QuestManager.Instance?.SavePlayerHp(Player.MaxHp);
+				QuestManager.Instance?.SavePlayerCharge(Player.MaxCharge);
 			}
 			EmitSignal(SignalName.CombatEnded, playerWon);
 		}

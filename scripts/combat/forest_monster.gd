@@ -22,9 +22,7 @@ const BREATH_SPEED: float = 2.5
 var base_scale: Vector2
 
 func _ready() -> void:
-	# If monster was already defeated, remove it without spawning
-	if get_tree().has_meta("monster_defeated") and get_tree().get_meta("monster_defeated"):
-		get_tree().remove_meta("monster_defeated")
+	if QuestManager.GetFlag("monster_defeated"):
 		queue_free()
 		return
 

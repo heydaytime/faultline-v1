@@ -39,6 +39,9 @@ var log_scroll: ScrollContainer
 # Buttons
 var move_buttons: Array[Button] = []
 
+# Move description label
+var move_desc_label: Label
+
 # Fade overlay
 var fade_overlay: ColorRect
 
@@ -180,8 +183,8 @@ func _build_ui() -> void:
 
 	# --- Move selection panel (bottom right, styled JRPG frame) ---
 	var panel_x = SCREEN_W - 430
-	var panel_y = SCREEN_H - 320
-	var move_panel = _create_panel(Vector2(panel_x, panel_y), Vector2(400, 300))
+	var panel_y = SCREEN_H - 390
+	var move_panel = _create_panel(Vector2(panel_x, panel_y), Vector2(400, 370))
 	add_child(move_panel)
 
 	var moves_title = _create_label(Vector2(panel_x + 145, panel_y + 12), "MOVES", 12, Color(0.7, 0.65, 0.8))
@@ -190,6 +193,13 @@ func _build_ui() -> void:
 	var btn_start_y = panel_y + 42
 	var move_names = ["Slash (0 Charge)", "Lumos (15 Charge)", "Pyros (20 Charge)", "Osmos (10 Charge)"]
 	var move_colors = [Color(0.8, 0.8, 0.8), Color(1.0, 0.95, 0.5), Color(1.0, 0.4, 0.2), Color(0.4, 0.7, 1.0)]
+	var move_descriptions = [
+		"Physical attack dealing 30 damage.",
+		"Buff your attack 1.5x for 3 turns.",
+		"Fire attack dealing 45 damage.",
+		"Steal 25 Charge, deal 15 damage.",
+		"50% chance to flee combat."
+	]
 	for i in range(4):
 		var btn = Button.new()
 		btn.text = move_names[i]
@@ -198,6 +208,8 @@ func _build_ui() -> void:
 		btn.add_theme_font_size_override("font_size", 11)
 		_style_move_button(btn, move_colors[i])
 		btn.pressed.connect(_on_move_pressed.bind(i))
+		btn.mouse_entered.connect(_on_move_hovered.bind(move_descriptions[i]))
+		btn.mouse_exited.connect(_on_move_unhovered)
 		add_child(btn)
 		move_buttons.append(btn)
 
@@ -221,8 +233,25 @@ func _build_ui() -> void:
 	esc_hover.set_corner_radius_all(6)
 	escape_btn.add_theme_stylebox_override("hover", esc_hover)
 	escape_btn.pressed.connect(_on_escape_pressed)
+	escape_btn.mouse_entered.connect(_on_move_hovered.bind(move_descriptions[4]))
+	escape_btn.mouse_exited.connect(_on_move_unhovered)
 	add_child(escape_btn)
 	move_buttons.append(escape_btn)
+
+	# Move description area
+	var desc_sep = ColorRect.new()
+	desc_sep.color = Color(0.45, 0.4, 0.65, 0.5)
+	desc_sep.position = Vector2(panel_x + 20, btn_start_y + 5 * 44 + 8)
+	desc_sep.size = Vector2(360, 1)
+	add_child(desc_sep)
+
+	move_desc_label = _create_label(
+		Vector2(panel_x + 20, btn_start_y + 5 * 44 + 16),
+		"Hover a move to see its description.",
+		9, Color(0.5, 0.47, 0.65)
+	)
+	move_desc_label.size = Vector2(360, 60)
+	move_desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 	# Fade overlay (on top of everything)
 	fade_overlay = ColorRect.new()
@@ -500,10 +529,10 @@ func _on_turn_completed(_combatant_name: String) -> void:
 func _on_combat_ended(player_won: bool) -> void:
 	_set_buttons_disabled(true)
 	if player_won:
+		QuestManager.SetFlag("monster_defeated")
 		turn_label.text = "VICTORY!"
 		turn_label.add_theme_color_override("font_color", Color(1, 0.85, 0.2))
 		_add_log_message("Monster defeated!", Color(1.0, 0.9, 0.3))
-		get_tree().set_meta("monster_defeated", true)
 	else:
 		turn_label.text = "DEFEATED"
 		turn_label.add_theme_color_override("font_color", Color(1, 0.2, 0.2))
@@ -601,3 +630,13 @@ func _update_all_ui_instant() -> void:
 func _set_buttons_disabled(disabled: bool) -> void:
 	for btn in move_buttons:
 		btn.disabled = disabled
+
+func _on_move_hovered(description: String) -> void:
+	if move_desc_label:
+		move_desc_label.text = description
+		move_desc_label.add_theme_color_override("font_color", Color(0.85, 0.82, 1.0))
+
+func _on_move_unhovered() -> void:
+	if move_desc_label:
+		move_desc_label.text = "Hover a move to see its description."
+		move_desc_label.add_theme_color_override("font_color", Color(0.5, 0.47, 0.65))

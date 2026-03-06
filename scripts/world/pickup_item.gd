@@ -9,6 +9,10 @@ var e_key_was_pressed: bool = false
 
 
 func _ready() -> void:
+	if item_name == "Red Gemstone" and QuestManager.GetFlag("gemstone_picked_up"):
+		queue_free()
+		return
+
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 
@@ -48,7 +52,7 @@ func pickup() -> void:
 		inventory.AddItem(item_name, quantity)
 
 	if item_name == "Red Gemstone":
-		QuestManager.CompleteQuest("Obtain the Red Gemstone")
+		QuestManager.SetFlag("gemstone_picked_up")
 		QuestManager.ShowCompleteBanner("Obtain the Red Gemstone")
 
 	queue_free()

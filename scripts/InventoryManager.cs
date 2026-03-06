@@ -21,6 +21,11 @@ public partial class InventoryManager : CanvasLayer
 	private List<(Control content, Button button)> _tabs;
 	private Control _contentStack;
 
+	private ProgressBar? _hpBar;
+	private Label? _hpValueLabel;
+	private ProgressBar? _mpBar;
+	private Label? _mpValueLabel;
+
 	private static readonly Color PurpleBorder = new Color(0.45f, 0.4f, 0.65f);
 	private static readonly Color DarkBg = new Color(0.05f, 0.04f, 0.1f, 0.92f);
 	private static readonly Color GoldText = new Color(1.0f, 0.9f, 0.5f);
@@ -48,6 +53,13 @@ public partial class InventoryManager : CanvasLayer
 			return;
 		}
 
+		if (_isOpen && keyEvent.Keycode == Key.Escape)
+		{
+			ToggleInventory();
+			GetTree().Root.SetInputAsHandled();
+			return;
+		}
+
 		if (_isOpen && (keyEvent.Keycode == Key.Up || keyEvent.Keycode == Key.Down ||
 						keyEvent.Keycode == Key.Left || keyEvent.Keycode == Key.Right))
 		{
@@ -67,11 +79,66 @@ public partial class InventoryManager : CanvasLayer
 		{
 			GD.Print("Inventory opened");
 			_itemTable?.QueueRedraw();
+
+			int hp = QuestManager.Instance?.LoadPlayerHp(500) ?? 500;
+			int charge = QuestManager.Instance?.LoadPlayerCharge(100) ?? 100;
+			if (_hpBar != null) { _hpBar.Value = hp; if (_hpValueLabel != null) _hpValueLabel.Text = $"{hp} / 500"; }
+			if (_mpBar != null) { _mpBar.Value = charge; if (_mpValueLabel != null) _mpValueLabel.Text = $"{charge} / 100"; }
 		}
 		else
 		{
 			GD.Print("Inventory closed");
+			if (_clearConfirmLabel != null && GodotObject.IsInstanceValid(_clearConfirmLabel))
+			{
+				_clearConfirmLabel.QueueFree();
+				_clearConfirmLabel = null;
+			}
 		}
+	}
+
+	private Control MakeStatBar(Font font, string statName, int current, int max, Color fillColor, Color bgColor, out ProgressBar barRef, out Label valueLabelRef)
+	{
+		var vbox = new VBoxContainer();
+		vbox.AddThemeConstantOverride("separation", 4);
+
+		var headerRow = new HBoxContainer();
+		vbox.AddChild(headerRow);
+
+		var nameLabel = new Label();
+		nameLabel.Text = statName;
+		nameLabel.AddThemeFontOverride("font", font);
+		nameLabel.AddThemeFontSizeOverride("font_size", 9);
+		nameLabel.AddThemeColorOverride("font_color", new Color(0.7f, 0.65f, 0.85f));
+		nameLabel.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+		headerRow.AddChild(nameLabel);
+
+		valueLabelRef = new Label();
+		valueLabelRef.Text = $"{current} / {max}";
+		valueLabelRef.AddThemeFontOverride("font", font);
+		valueLabelRef.AddThemeFontSizeOverride("font_size", 9);
+		valueLabelRef.AddThemeColorOverride("font_color", fillColor);
+		headerRow.AddChild(valueLabelRef);
+
+		barRef = new ProgressBar();
+		barRef.MinValue = 0;
+		barRef.MaxValue = max;
+		barRef.Value = current;
+		barRef.ShowPercentage = false;
+		barRef.CustomMinimumSize = new Vector2(0, 12);
+
+		var fillStyle = new StyleBoxFlat();
+		fillStyle.BgColor = fillColor;
+		fillStyle.SetCornerRadiusAll(4);
+		barRef.AddThemeStyleboxOverride("fill", fillStyle);
+
+		var bgStyle = new StyleBoxFlat();
+		bgStyle.BgColor = bgColor;
+		bgStyle.SetCornerRadiusAll(4);
+		barRef.AddThemeStyleboxOverride("background", bgStyle);
+
+		vbox.AddChild(barRef);
+
+		return vbox;
 	}
 
 	private StyleBoxFlat MakePanel(bool shadow = true)
@@ -221,6 +288,12 @@ public partial class InventoryManager : CanvasLayer
 		playerName.AddThemeColorOverride("font_color", GoldText);
 		playerName.HorizontalAlignment = HorizontalAlignment.Center;
 		avatarInnerVBox.AddChild(playerName);
+
+		// HP and MP bars
+		int currentHp = QuestManager.Instance?.LoadPlayerHp(500) ?? 500;
+		int currentCharge = QuestManager.Instance?.LoadPlayerCharge(100) ?? 100;
+		avatarInnerVBox.AddChild(MakeStatBar(customFont, "HP", currentHp, 500, new Color(0.2f, 0.75f, 0.3f), new Color(0.05f, 0.12f, 0.05f), out _hpBar, out _hpValueLabel));
+		avatarInnerVBox.AddChild(MakeStatBar(customFont, "MP", currentCharge, 100, new Color(0.5f, 0.35f, 0.95f), new Color(0.08f, 0.05f, 0.15f), out _mpBar, out _mpValueLabel));
 
 		// === RIGHT: Tab side panel + Content panel ===
 		var rightHBox = new HBoxContainer();
@@ -395,7 +468,7 @@ public partial class InventoryManager : CanvasLayer
 		container.AddChild(separator);
 
 		var allQuests = QuestManager.Instance?.ActiveQuests ?? new List<Quest>();
-		var quests = allQuests.FindAll(q => !q.IsComplete);
+		var quests = allQuests.FindAll(q => q.Status != QuestStatus.Complete && q.Status != QuestStatus.Failed);
 
 		if (quests.Count == 0)
 		{
@@ -416,15 +489,18 @@ public partial class InventoryManager : CanvasLayer
 				container.AddChild(questBox);
 
 				var questName = new Label();
-				questName.Text = (quest.IsComplete ? "[DONE] " : ">> ") + quest.Name;
+				bool isDone = quest.Status == QuestStatus.Complete;
+				questName.Text = (isDone ? "[DONE] " : ">> ") + quest.Name;
 				questName.AddThemeFontOverride("font", customFont);
 				questName.AddThemeFontSizeOverride("font_size", 11);
-				questName.AddThemeColorOverride("font_color", quest.IsComplete ? new Color(0.5f, 0.8f, 0.5f) : GoldText);
+				questName.AddThemeColorOverride("font_color", isDone ? new Color(0.5f, 0.8f, 0.5f) : GoldText);
 				questName.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 				questBox.AddChild(questName);
 
 				var questDesc = new Label();
-				questDesc.Text = quest.Description;
+				questDesc.Text = quest.Stages.TryGetValue(quest.CurrentStageId, out var currentStage)
+					? currentStage.Description
+					: quest.Description;
 				questDesc.AddThemeFontOverride("font", customFont);
 				questDesc.AddThemeFontSizeOverride("font_size", 8);
 				questDesc.AddThemeColorOverride("font_color", new Color(0.75f, 0.72f, 0.9f));
@@ -463,15 +539,70 @@ public partial class InventoryManager : CanvasLayer
 		separator.AddThemeStyleboxOverride("separator", sepStyle);
 		container.AddChild(separator);
 
-		var emptyLabel = new Label();
-		emptyLabel.Text = "Coming soon...";
-		emptyLabel.AddThemeFontOverride("font", customFont);
-		emptyLabel.AddThemeFontSizeOverride("font_size", 11);
-		emptyLabel.AddThemeColorOverride("font_color", new Color(0.4f, 0.37f, 0.55f));
-		emptyLabel.HorizontalAlignment = HorizontalAlignment.Center;
-		container.AddChild(emptyLabel);
+		// Reset world row
+		var rowBox = new HBoxContainer();
+		rowBox.AddThemeConstantOverride("separation", 20);
+		container.AddChild(rowBox);
+
+		var rowLabel = new Label();
+		rowLabel.Text = "Reset World";
+		rowLabel.AddThemeFontOverride("font", customFont);
+		rowLabel.AddThemeFontSizeOverride("font_size", 10);
+		rowLabel.AddThemeColorOverride("font_color", new Color(0.75f, 0.72f, 0.9f));
+		rowLabel.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+		rowLabel.VerticalAlignment = VerticalAlignment.Center;
+		rowLabel.AutowrapMode = TextServer.AutowrapMode.Off;
+		rowBox.AddChild(rowLabel);
+
+		var resetBtn = new Button();
+		resetBtn.Text = "Reset World";
+		resetBtn.CustomMinimumSize = new Vector2(160, 40);
+		resetBtn.AddThemeFontOverride("font", customFont);
+		resetBtn.AddThemeFontSizeOverride("font_size", 10);
+
+		var btnNormal = new StyleBoxFlat();
+		btnNormal.BgColor = new Color(0.18f, 0.08f, 0.08f, 0.9f);
+		btnNormal.BorderColor = new Color(0.7f, 0.3f, 0.3f);
+		btnNormal.SetBorderWidthAll(2);
+		btnNormal.SetCornerRadiusAll(6);
+		resetBtn.AddThemeStyleboxOverride("normal", btnNormal);
+
+		var btnHover = new StyleBoxFlat();
+		btnHover.BgColor = new Color(0.3f, 0.12f, 0.12f, 0.95f);
+		btnHover.BorderColor = new Color(0.9f, 0.4f, 0.4f);
+		btnHover.SetBorderWidthAll(2);
+		btnHover.SetCornerRadiusAll(6);
+		resetBtn.AddThemeStyleboxOverride("hover", btnHover);
+
+		resetBtn.AddThemeColorOverride("font_color", new Color(1.0f, 0.6f, 0.6f));
+		resetBtn.Pressed += OnResetWorldPressed;
+		rowBox.AddChild(resetBtn);
 
 		return container;
+	}
+
+	private Label? _clearConfirmLabel;
+
+	private async void OnResetWorldPressed()
+	{
+		QuestManager.Instance?.ResetWorld();
+
+		if (_clearConfirmLabel == null || !GodotObject.IsInstanceValid(_clearConfirmLabel))
+		{
+			var font = GD.Load<Font>("res://data/fonts/PressStart2P-Regular.ttf");
+			_clearConfirmLabel = new Label();
+			_clearConfirmLabel.AddThemeFontOverride("font", font);
+			_clearConfirmLabel.AddThemeFontSizeOverride("font_size", 9);
+			_clearConfirmLabel.AddThemeColorOverride("font_color", new Color(0.5f, 0.9f, 0.5f));
+			_settingsContent?.AddChild(_clearConfirmLabel);
+		}
+
+		_clearConfirmLabel.Text = "World reset.";
+
+		await ToSignal(GetTree().CreateTimer(1.0f), SceneTreeTimer.SignalName.Timeout);
+		_isOpen = false;
+		_inventoryUI.Visible = false;
+		GetTree().ChangeSceneToFile("res://scenes/town/town.tscn");
 	}
 
 	public void AddItem(string itemName, int quantity = 1)
@@ -505,6 +636,12 @@ public partial class InventoryManager : CanvasLayer
 			GD.Print($"Removed {quantity} x {itemName}");
 			RefreshUI();
 		}
+	}
+
+	public void ClearAllItems()
+	{
+		Items.Clear();
+		RefreshUI();
 	}
 
 	private void RefreshUI()

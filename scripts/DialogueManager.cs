@@ -28,6 +28,8 @@ public partial class DialogueManager : Node
 			Instance = this;
 		else
 			QueueFree();
+
+		LoadHistory();
 	}
 
 	// Check if NPC system is ready for interactions
@@ -69,9 +71,51 @@ public partial class DialogueManager : Node
 		if (!string.IsNullOrEmpty(ActiveNpcId))
 		{
 			GD.Print($"Ended dialogue with {ActiveNpcId}");
+			SaveHistory();
 			ActiveNpcId = "";
 			EmitSignal(SignalName.DialogueEnded);
 		}
+	}
+
+	public void SaveHistory()
+	{
+		var cfg = QuestManager.LoadSave();
+		foreach (var kv in conversationHistory)
+		{
+			string section = "history_" + kv.Key;
+			if (cfg.HasSection(section)) cfg.EraseSection(section);
+			for (int i = 0; i < kv.Value.Count; i++)
+			{
+				var msg = kv.Value[i];
+				cfg.SetValue(section, $"{i}_s", msg.Speaker);
+				cfg.SetValue(section, $"{i}_m", msg.Message);
+				cfg.SetValue(section, $"{i}_t", msg.Timestamp.ToString("o"));
+			}
+		}
+		cfg.Save(QuestManager.SavePath);
+	}
+
+	private void LoadHistory()
+	{
+		var cfg = QuestManager.LoadSave();
+		foreach (string section in cfg.GetSections())
+		{
+			if (!section.StartsWith("history_")) continue;
+			string npcId = section.Substring(8);
+			conversationHistory[npcId] = new List<DialogueMessage>();
+			int i = 0;
+			while (cfg.HasSectionKey(section, $"{i}_s"))
+			{
+				conversationHistory[npcId].Add(new DialogueMessage
+				{
+					Speaker = (string)cfg.GetValue(section, $"{i}_s"),
+					Message = (string)cfg.GetValue(section, $"{i}_m"),
+					Timestamp = DateTime.Parse((string)cfg.GetValue(section, $"{i}_t", DateTime.Now.ToString("o")))
+				});
+				i++;
+			}
+		}
+		GD.Print($"[DialogueManager] Loaded history for {conversationHistory.Count} NPCs.");
 	}
 
 	public void SendMessageAsync(string playerMessage)
@@ -135,6 +179,7 @@ public partial class DialogueManager : Node
 			{
 				AddToHistory(ActiveNpcId, npc.Id, npcResponse);
 				GD.Print($"{npc.Id}: {npcResponse}");
+				QuestManager.Instance?.CheckDialogueForFlags(ActiveNpcId, playerMessage, npcResponse);
 				EmitSignal(SignalName.ResponseReceived, npcResponse);
 				return npcResponse;
 			}
@@ -202,6 +247,13 @@ public partial class DialogueManager : Node
 	{
 		if (conversationHistory.ContainsKey(npcId))
 			conversationHistory[npcId].Clear();
+	}
+
+	public void ClearAllHistory()
+	{
+		conversationHistory.Clear();
+		SaveHistory();
+		GD.Print("[DialogueManager] All conversation history cleared.");
 	}
 }
 

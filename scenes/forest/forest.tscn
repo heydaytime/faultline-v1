@@ -1,12 +1,12 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=11 format=3 uid="uid://cwnacppypcbr8"]
 
 [ext_resource type="PackedScene" uid="uid://b44sohuig1vag" path="res://scenes/player/player.tscn" id="1_player"]
 [ext_resource type="Script" uid="uid://wh184u34hsui" path="res://scripts/world/change_scene.gd" id="2_changescene"]
-[ext_resource type="Texture2D" path="res://data/world/forestPath.png" id="3_forest_bg"]
-[ext_resource type="Script" path="res://scripts/world/pickup_item.gd" id="4_pickup"]
+[ext_resource type="Texture2D" uid="uid://clsoina0jakjj" path="res://data/world/forestPath.png" id="3_forest_bg"]
+[ext_resource type="Script" uid="uid://dxu8spdcobx8g" path="res://scripts/world/pickup_item.gd" id="4_pickup"]
 [ext_resource type="Texture2D" uid="uid://bh5l8jelg3u2s" path="res://data/world/gem.png" id="5_gem"]
-[ext_resource type="Script" path="res://scripts/combat/forest_monster.gd" id="6_monster_script"]
-[ext_resource type="Texture2D" path="res://data/monster-sprite.png" id="7_monster_sprite"]
+[ext_resource type="Script" uid="uid://b3w2sc818uf25" path="res://scripts/combat/forest_monster.gd" id="6_monster_script"]
+[ext_resource type="Texture2D" uid="uid://cqxcuhlreedx0" path="res://data/monster-sprite.png" id="7_monster_sprite"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_town"]
 size = Vector2(30, 200)
@@ -31,18 +31,12 @@ metadata/_edit_lock_ = true
 build_mode = 1
 polygon = PackedVector2Array(0, 0, 1024, 0, 1024, 0, 1024, 230, 1024, 430, 1024, 559, 1024, 559, 0, 559, 0, 559, 0, 0)
 
-[node name="ExitMarker" type="ColorRect" parent="."]
-offset_left = 1004.0
-offset_top = 270.0
-offset_right = 1024.0
-offset_bottom = 390.0
-color = Color(1, 0.85, 0.3, 0.4)
-
 [node name="TownPortal" type="Area2D" parent="."]
 position = Vector2(1034, 330)
 script = ExtResource("2_changescene")
 target_scene_path = "uid://bqcaygmjpgmfc"
 spawn_position = Vector2(80, 600)
+glow_edge = "right"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="TownPortal"]
 shape = SubResource("RectangleShape2D_town")

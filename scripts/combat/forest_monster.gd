@@ -22,6 +22,12 @@ const BREATH_SPEED: float = 2.5
 var base_scale: Vector2
 
 func _ready() -> void:
+	# If monster was already defeated, remove it without spawning
+	if get_tree().has_meta("monster_defeated") and get_tree().get_meta("monster_defeated"):
+		get_tree().remove_meta("monster_defeated")
+		queue_free()
+		return
+
 	body_entered.connect(_on_body_entered)
 	corners = [
 		gem_center + Vector2(-half_size, -half_size),
@@ -98,6 +104,8 @@ func _on_body_entered(body: Node2D) -> void:
 		transitioning = true
 		set_process(false)
 		particles.emitting = false
+		# Save player position so we can return them here after combat
+		get_tree().set_meta("pre_combat_position", body.position)
 		print("Monster encountered! Starting combat...")
 		# Flash white then fade to black
 		var overlay = ColorRect.new()

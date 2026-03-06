@@ -10,6 +10,11 @@ func _ready():
 		get_tree().remove_meta("spawn_position")
 
 func _physics_process(delta: float) -> void:
+	if InventoryManager.IsOpen:
+		velocity = Vector2.ZERO
+		move_and_slide()
+		return
+
 	# Get input direction
 	var direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	

@@ -46,4 +46,9 @@ func pickup() -> void:
 	var inventory = InventoryManager
 	if inventory:
 		inventory.AddItem(item_name, quantity)
+
+	if item_name == "Red Gemstone":
+		QuestManager.CompleteQuest("Obtain the Red Gemstone")
+		QuestManager.ShowCompleteBanner("Obtain the Red Gemstone")
+
 	queue_free()

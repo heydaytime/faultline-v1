@@ -50,7 +50,7 @@ shape = SubResource("RectangleShape2D_town")
 [node name="Gem" type="Area2D" parent="."]
 position = Vector2(250, 450)
 script = ExtResource("4_pickup")
-item_name = "Gem"
+item_name = "Red Gemstone"
 
 [node name="Sprite2D" type="Sprite2D" parent="Gem"]
 texture = ExtResource("5_gem")

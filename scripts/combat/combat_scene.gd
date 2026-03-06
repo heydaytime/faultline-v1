@@ -502,7 +502,8 @@ func _on_combat_ended(player_won: bool) -> void:
 	if player_won:
 		turn_label.text = "VICTORY!"
 		turn_label.add_theme_color_override("font_color", Color(1, 0.85, 0.2))
-		_add_log_message("Monster defeated! Got Ferosyl Shard!", Color(1.0, 0.9, 0.3))
+		_add_log_message("Monster defeated!", Color(1.0, 0.9, 0.3))
+		get_tree().set_meta("monster_defeated", true)
 	else:
 		turn_label.text = "DEFEATED"
 		turn_label.add_theme_color_override("font_color", Color(1, 0.2, 0.2))
@@ -511,7 +512,8 @@ func _on_combat_ended(player_won: bool) -> void:
 	await get_tree().create_timer(2.0).timeout
 
 	if player_won:
-		_fade_to_scene("res://scenes/forest/forest.tscn")
+		var return_pos = get_tree().get_meta("pre_combat_position", Vector2(800, 500))
+		_fade_to_scene_with_meta("res://scenes/forest/forest.tscn", "spawn_position", return_pos)
 	else:
 		_fade_to_scene_with_meta("res://scenes/town/town.tscn", "spawn_position", Vector2(500, 500))
 

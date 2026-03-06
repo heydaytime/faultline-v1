@@ -4,13 +4,22 @@ using System.Collections.Generic;
 
 public partial class InventoryManager : CanvasLayer
 {
-		private static InventoryManager _instance = null;
+	private static InventoryManager _instance = null;
 
 	public List<InventoryItem> Items { get; private set; } = new List<InventoryItem>();
 
 	private Control _inventoryUI = null;
 	private ItemTable _itemTable = null;
 	private bool _isOpen = false;
+	public bool IsOpen => _isOpen;
+
+	private Control _inventoryContent;
+	private Control _questsContent;
+	private Control _settingsContent;
+	private Button _activeTabButton;
+	private int _tabIndex = 0;
+	private List<(Control content, Button button)> _tabs;
+	private Control _contentStack;
 
 	private static readonly Color PurpleBorder = new Color(0.45f, 0.4f, 0.65f);
 	private static readonly Color DarkBg = new Color(0.05f, 0.04f, 0.1f, 0.92f);
@@ -18,14 +27,8 @@ public partial class InventoryManager : CanvasLayer
 
 	public override void _Ready()
 	{
-		// Singleton pattern
-		if (_instance != null)
-		{
-			QueueFree();
-			return;
-		}
+		if (_instance != null) { QueueFree(); return; }
 		_instance = this;
-
 		CreateInventoryUI();
 		_inventoryUI.Visible = false;
 		GD.Print("InventoryManager ready!");
@@ -33,18 +36,25 @@ public partial class InventoryManager : CanvasLayer
 
 	public override void _Input(InputEvent @event)
 	{
-		if (@event is InputEventKey keyEvent && keyEvent.Pressed && keyEvent.Keycode == Key.I)
+		if (@event is not InputEventKey keyEvent || !keyEvent.Pressed) return;
+
+		if (keyEvent.Keycode == Key.I)
 		{
-			// Don't open inventory during dialogue
-			if (!string.IsNullOrEmpty(DialogueManager.Instance?.ActiveNpcId))
-				return;
-
-			// Don't open inventory on menu screen
+			if (!string.IsNullOrEmpty(DialogueManager.Instance?.ActiveNpcId)) return;
 			var sceneName = GetTree().CurrentScene?.Name;
-			if (sceneName == "Menu" || sceneName == "Combat")
-				return;
-
+			if (sceneName == "Menu" || sceneName == "Combat") return;
 			ToggleInventory();
+			GetTree().Root.SetInputAsHandled();
+			return;
+		}
+
+		if (_isOpen && (keyEvent.Keycode == Key.Up || keyEvent.Keycode == Key.Down ||
+						keyEvent.Keycode == Key.Left || keyEvent.Keycode == Key.Right))
+		{
+			int dir = (keyEvent.Keycode == Key.Down || keyEvent.Keycode == Key.Right) ? 1 : -1;
+			_tabIndex = (_tabIndex + dir + _tabs.Count) % _tabs.Count;
+			var (content, button) = _tabs[_tabIndex];
+			SwitchTab(content, button);
 			GetTree().Root.SetInputAsHandled();
 		}
 	}
@@ -53,7 +63,6 @@ public partial class InventoryManager : CanvasLayer
 	{
 		_isOpen = !_isOpen;
 		_inventoryUI.Visible = _isOpen;
-
 		if (_isOpen)
 		{
 			GD.Print("Inventory opened");
@@ -81,6 +90,64 @@ public partial class InventoryManager : CanvasLayer
 		return style;
 	}
 
+	private StyleBoxFlat MakeTabStyle(bool active)
+	{
+		var style = new StyleBoxFlat();
+		style.BgColor = active ? new Color(0.2f, 0.16f, 0.3f) : new Color(0.08f, 0.06f, 0.14f);
+		style.BorderColor = active ? PurpleBorder : new Color(0.3f, 0.27f, 0.45f);
+		style.SetBorderWidthAll(active ? 2 : 1);
+		style.SetCornerRadiusAll(6);
+		return style;
+	}
+
+	private Button MakeTabButton(string text, Font font)
+	{
+		var btn = new Button();
+		btn.Text = text;
+		btn.CustomMinimumSize = new Vector2(120, 44);
+		btn.AddThemeFontOverride("font", font);
+		btn.AddThemeFontSizeOverride("font_size", 9);
+		btn.AddThemeStyleboxOverride("normal", MakeTabStyle(false));
+		btn.AddThemeStyleboxOverride("hover", MakeTabStyle(true));
+		btn.AddThemeStyleboxOverride("pressed", MakeTabStyle(true));
+		btn.AddThemeColorOverride("font_color", new Color(0.7f, 0.65f, 0.85f));
+		return btn;
+	}
+
+	private void SetTabActive(Button btn, bool active)
+	{
+		btn.AddThemeStyleboxOverride("normal", MakeTabStyle(active));
+		btn.AddThemeColorOverride("font_color", active ? GoldText : new Color(0.7f, 0.65f, 0.85f));
+	}
+
+	private void SwitchTab(Control content, Button tabBtn)
+	{
+		// Rebuild quest panel fresh so completed quests are removed
+		if (content == _questsContent)
+		{
+			var font = GD.Load<Font>("res://data/fonts/PressStart2P-Regular.ttf");
+			_questsContent.QueueFree();
+			_questsContent = BuildQuestsContent(font);
+			_questsContent.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+			_questsContent.Visible = false;
+			_contentStack.AddChild(_questsContent);
+			content = _questsContent;
+			_tabs[1] = (_questsContent, tabBtn);
+		}
+
+		_inventoryContent.Visible = false;
+		_questsContent.Visible = false;
+		_settingsContent.Visible = false;
+		content.Visible = true;
+
+		if (_activeTabButton != null) SetTabActive(_activeTabButton, false);
+		_activeTabButton = tabBtn;
+		SetTabActive(tabBtn, true);
+
+		if (content == _inventoryContent)
+			_itemTable?.QueueRedraw();
+	}
+
 	private void CreateInventoryUI()
 	{
 		var customFont = GD.Load<Font>("res://data/fonts/PressStart2P-Regular.ttf");
@@ -90,23 +157,20 @@ public partial class InventoryManager : CanvasLayer
 		_inventoryUI.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 		AddChild(_inventoryUI);
 
-		// Dark semi-transparent fullscreen background
 		var background = new ColorRect();
 		background.Color = new Color(0, 0, 0, 0.85f);
 		background.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 		_inventoryUI.AddChild(background);
 
-		// Main centered container
 		var centerContainer = new CenterContainer();
 		centerContainer.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 		_inventoryUI.AddChild(centerContainer);
 
-		// Horizontal layout for avatar + inventory panel
 		var mainHBox = new HBoxContainer();
 		mainHBox.AddThemeConstantOverride("separation", 30);
 		centerContainer.AddChild(mainHBox);
 
-		// Left side - Character avatar panel
+		// === LEFT: Character avatar panel (unchanged) ===
 		var avatarPanel = new PanelContainer();
 		avatarPanel.AddThemeStyleboxOverride("panel", MakePanel());
 		mainHBox.AddChild(avatarPanel);
@@ -126,7 +190,6 @@ public partial class InventoryManager : CanvasLayer
 		avatarInnerVBox.AddThemeConstantOverride("separation", 15);
 		avatarMargin.AddChild(avatarInnerVBox);
 
-		// Character label
 		var characterLabel = new Label();
 		characterLabel.Text = "CHARACTER";
 		characterLabel.AddThemeFontOverride("font", customFont);
@@ -135,7 +198,6 @@ public partial class InventoryManager : CanvasLayer
 		characterLabel.HorizontalAlignment = HorizontalAlignment.Center;
 		avatarInnerVBox.AddChild(characterLabel);
 
-		// Avatar image with border
 		var avatarBorder = new PanelContainer();
 		var avatarBorderStyle = new StyleBoxFlat();
 		avatarBorderStyle.BgColor = new Color(0.03f, 0.02f, 0.08f);
@@ -152,7 +214,6 @@ public partial class InventoryManager : CanvasLayer
 		avatarImage.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
 		avatarBorder.AddChild(avatarImage);
 
-		// Player name
 		var playerName = new Label();
 		playerName.Text = "Player";
 		playerName.AddThemeFontOverride("font", customFont);
@@ -161,50 +222,81 @@ public partial class InventoryManager : CanvasLayer
 		playerName.HorizontalAlignment = HorizontalAlignment.Center;
 		avatarInnerVBox.AddChild(playerName);
 
-		// Right side - Inventory panel
-		var inventoryPanel = new PanelContainer();
-		inventoryPanel.AddThemeStyleboxOverride("panel", MakePanel());
-		inventoryPanel.CustomMinimumSize = new Vector2(500, 400);
-		mainHBox.AddChild(inventoryPanel);
+		// === RIGHT: Tab side panel + Content panel ===
+		var rightHBox = new HBoxContainer();
+		rightHBox.AddThemeConstantOverride("separation", 0);
+		mainHBox.AddChild(rightHBox);
 
-		var invVBox = new VBoxContainer();
-		invVBox.AddThemeConstantOverride("separation", 10);
-		inventoryPanel.AddChild(invVBox);
+		// Tab buttons side panel
+		var tabPanel = new PanelContainer();
+		tabPanel.AddThemeStyleboxOverride("panel", MakePanel());
+		rightHBox.AddChild(tabPanel);
 
-		var invMargin = new MarginContainer();
-		invMargin.AddThemeConstantOverride("margin_left", 25);
-		invMargin.AddThemeConstantOverride("margin_right", 25);
-		invMargin.AddThemeConstantOverride("margin_top", 20);
-		invMargin.AddThemeConstantOverride("margin_bottom", 20);
-		invVBox.AddChild(invMargin);
+		var tabOuterMargin = new MarginContainer();
+		tabOuterMargin.AddThemeConstantOverride("margin_left", 8);
+		tabOuterMargin.AddThemeConstantOverride("margin_right", 8);
+		tabOuterMargin.AddThemeConstantOverride("margin_top", 15);
+		tabOuterMargin.AddThemeConstantOverride("margin_bottom", 15);
+		tabPanel.AddChild(tabOuterMargin);
 
-		var invInnerVBox = new VBoxContainer();
-		invInnerVBox.AddThemeConstantOverride("separation", 15);
-		invMargin.AddChild(invInnerVBox);
+		var tabButtonsVBox = new VBoxContainer();
+		tabButtonsVBox.AddThemeConstantOverride("separation", 8);
+		tabOuterMargin.AddChild(tabButtonsVBox);
 
-		// Title
-		var title = new Label();
-		title.Text = "INVENTORY";
-		title.AddThemeFontOverride("font", customFont);
-		title.AddThemeFontSizeOverride("font_size", 20);
-		title.AddThemeColorOverride("font_color", GoldText);
-		title.HorizontalAlignment = HorizontalAlignment.Center;
-		invInnerVBox.AddChild(title);
+		var inventoryTabBtn = MakeTabButton("INVENTORY", customFont);
+		var questsTabBtn = MakeTabButton("QUESTS", customFont);
+		var settingsTabBtn = MakeTabButton("SETTINGS", customFont);
+		tabButtonsVBox.AddChild(inventoryTabBtn);
+		tabButtonsVBox.AddChild(questsTabBtn);
+		tabButtonsVBox.AddChild(settingsTabBtn);
 
-		// Separator line
-		var separator = new HSeparator();
-		var sepStyle = new StyleBoxFlat();
-		sepStyle.BgColor = PurpleBorder;
-		sepStyle.ContentMarginTop = 1;
-		separator.AddThemeStyleboxOverride("separator", sepStyle);
-		invInnerVBox.AddChild(separator);
+		// Content panel
+		var contentPanel = new PanelContainer();
+		contentPanel.AddThemeStyleboxOverride("panel", MakePanel());
+		contentPanel.CustomMinimumSize = new Vector2(950, 700);
+		rightHBox.AddChild(contentPanel);
 
-		// Item table
-		_itemTable = new ItemTable(this, customFont);
-		_itemTable.CustomMinimumSize = new Vector2(450, 280);
-		invInnerVBox.AddChild(_itemTable);
+		var contentOuterVBox = new VBoxContainer();
+		contentOuterVBox.AddThemeConstantOverride("separation", 0);
+		contentPanel.AddChild(contentOuterVBox);
 
-		// Close button — styled like combat buttons
+		var contentMargin = new MarginContainer();
+		contentMargin.AddThemeConstantOverride("margin_left", 25);
+		contentMargin.AddThemeConstantOverride("margin_right", 25);
+		contentMargin.AddThemeConstantOverride("margin_top", 20);
+		contentMargin.AddThemeConstantOverride("margin_bottom", 10);
+		contentMargin.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+		contentOuterVBox.AddChild(contentMargin);
+
+		// Stack container — holds all content panes, only one visible at a time
+		_contentStack = new Control();
+		var contentStack = _contentStack;
+		contentStack.CustomMinimumSize = new Vector2(900, 580);
+		contentStack.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+		contentStack.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+		contentMargin.AddChild(contentStack);
+
+		_inventoryContent = BuildInventoryContent(customFont);
+		_inventoryContent.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+		contentStack.AddChild(_inventoryContent);
+
+		_questsContent = BuildQuestsContent(customFont);
+		_questsContent.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+		_questsContent.Visible = false;
+		contentStack.AddChild(_questsContent);
+
+		_settingsContent = BuildSettingsContent(customFont);
+		_settingsContent.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+		_settingsContent.Visible = false;
+		contentStack.AddChild(_settingsContent);
+
+		// Close button — always visible at the bottom
+		var closeMargin = new MarginContainer();
+		closeMargin.AddThemeConstantOverride("margin_left", 25);
+		closeMargin.AddThemeConstantOverride("margin_right", 25);
+		closeMargin.AddThemeConstantOverride("margin_bottom", 15);
+		contentOuterVBox.AddChild(closeMargin);
+
 		var closeButton = new Button();
 		closeButton.Text = "Close [I]";
 		closeButton.CustomMinimumSize = new Vector2(140, 44);
@@ -235,13 +327,156 @@ public partial class InventoryManager : CanvasLayer
 		closeButton.AddThemeColorOverride("font_color", new Color(0.9f, 0.88f, 1.0f));
 		closeButton.Pressed += ToggleInventory;
 		closeButton.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
-		invInnerVBox.AddChild(closeButton);
+		closeMargin.AddChild(closeButton);
+
+		// Build tab list for arrow key cycling
+		_tabs = new List<(Control, Button)>
+		{
+			(_inventoryContent, inventoryTabBtn),
+			(_questsContent, questsTabBtn),
+			(_settingsContent, settingsTabBtn),
+		};
+
+		// Wire up tab buttons
+		inventoryTabBtn.Pressed += () => { _tabIndex = 0; SwitchTab(_inventoryContent, inventoryTabBtn); };
+		questsTabBtn.Pressed += () => { _tabIndex = 1; SwitchTab(_questsContent, questsTabBtn); };
+		settingsTabBtn.Pressed += () => { _tabIndex = 2; SwitchTab(_settingsContent, settingsTabBtn); };
+
+		// Set initial active tab
+		_activeTabButton = inventoryTabBtn;
+		SetTabActive(inventoryTabBtn, true);
+	}
+
+	private Control BuildInventoryContent(Font customFont)
+	{
+		var container = new VBoxContainer();
+		container.AddThemeConstantOverride("separation", 15);
+
+		var title = new Label();
+		title.Text = "INVENTORY";
+		title.AddThemeFontOverride("font", customFont);
+		title.AddThemeFontSizeOverride("font_size", 20);
+		title.AddThemeColorOverride("font_color", GoldText);
+		title.HorizontalAlignment = HorizontalAlignment.Center;
+		container.AddChild(title);
+
+		var separator = new HSeparator();
+		var sepStyle = new StyleBoxFlat();
+		sepStyle.BgColor = PurpleBorder;
+		sepStyle.ContentMarginTop = 1;
+		separator.AddThemeStyleboxOverride("separator", sepStyle);
+		container.AddChild(separator);
+
+		_itemTable = new ItemTable(this, customFont);
+		_itemTable.CustomMinimumSize = new Vector2(900, 520);
+		container.AddChild(_itemTable);
+
+		return container;
+	}
+
+	private Control BuildQuestsContent(Font customFont)
+	{
+		var container = new VBoxContainer();
+		container.AddThemeConstantOverride("separation", 15);
+
+		var title = new Label();
+		title.Text = "QUESTS";
+		title.AddThemeFontOverride("font", customFont);
+		title.AddThemeFontSizeOverride("font_size", 20);
+		title.AddThemeColorOverride("font_color", GoldText);
+		title.HorizontalAlignment = HorizontalAlignment.Center;
+		container.AddChild(title);
+
+		var separator = new HSeparator();
+		var sepStyle = new StyleBoxFlat();
+		sepStyle.BgColor = PurpleBorder;
+		sepStyle.ContentMarginTop = 1;
+		separator.AddThemeStyleboxOverride("separator", sepStyle);
+		container.AddChild(separator);
+
+		var allQuests = QuestManager.Instance?.ActiveQuests ?? new List<Quest>();
+		var quests = allQuests.FindAll(q => !q.IsComplete);
+
+		if (quests.Count == 0)
+		{
+			var emptyLabel = new Label();
+			emptyLabel.Text = "No active quests.";
+			emptyLabel.AddThemeFontOverride("font", customFont);
+			emptyLabel.AddThemeFontSizeOverride("font_size", 11);
+			emptyLabel.AddThemeColorOverride("font_color", new Color(0.4f, 0.37f, 0.55f));
+			emptyLabel.HorizontalAlignment = HorizontalAlignment.Center;
+			container.AddChild(emptyLabel);
+		}
+		else
+		{
+			foreach (var quest in quests)
+			{
+				var questBox = new VBoxContainer();
+				questBox.AddThemeConstantOverride("separation", 6);
+				container.AddChild(questBox);
+
+				var questName = new Label();
+				questName.Text = (quest.IsComplete ? "[DONE] " : ">> ") + quest.Name;
+				questName.AddThemeFontOverride("font", customFont);
+				questName.AddThemeFontSizeOverride("font_size", 11);
+				questName.AddThemeColorOverride("font_color", quest.IsComplete ? new Color(0.5f, 0.8f, 0.5f) : GoldText);
+				questName.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+				questBox.AddChild(questName);
+
+				var questDesc = new Label();
+				questDesc.Text = quest.Description;
+				questDesc.AddThemeFontOverride("font", customFont);
+				questDesc.AddThemeFontSizeOverride("font_size", 8);
+				questDesc.AddThemeColorOverride("font_color", new Color(0.75f, 0.72f, 0.9f));
+				questDesc.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+				questBox.AddChild(questDesc);
+
+				var questSep = new HSeparator();
+				var qSepStyle = new StyleBoxFlat();
+				qSepStyle.BgColor = new Color(0.3f, 0.27f, 0.45f, 0.5f);
+				qSepStyle.ContentMarginTop = 1;
+				questSep.AddThemeStyleboxOverride("separator", qSepStyle);
+				container.AddChild(questSep);
+			}
+		}
+
+		return container;
+	}
+
+	private Control BuildSettingsContent(Font customFont)
+	{
+		var container = new VBoxContainer();
+		container.AddThemeConstantOverride("separation", 15);
+
+		var title = new Label();
+		title.Text = "SETTINGS";
+		title.AddThemeFontOverride("font", customFont);
+		title.AddThemeFontSizeOverride("font_size", 20);
+		title.AddThemeColorOverride("font_color", GoldText);
+		title.HorizontalAlignment = HorizontalAlignment.Center;
+		container.AddChild(title);
+
+		var separator = new HSeparator();
+		var sepStyle = new StyleBoxFlat();
+		sepStyle.BgColor = PurpleBorder;
+		sepStyle.ContentMarginTop = 1;
+		separator.AddThemeStyleboxOverride("separator", sepStyle);
+		container.AddChild(separator);
+
+		var emptyLabel = new Label();
+		emptyLabel.Text = "Coming soon...";
+		emptyLabel.AddThemeFontOverride("font", customFont);
+		emptyLabel.AddThemeFontSizeOverride("font_size", 11);
+		emptyLabel.AddThemeColorOverride("font_color", new Color(0.4f, 0.37f, 0.55f));
+		emptyLabel.HorizontalAlignment = HorizontalAlignment.Center;
+		container.AddChild(emptyLabel);
+
+		return container;
 	}
 
 	public void AddItem(string itemName, int quantity = 1)
 	{
 		int existingIndex = Items.FindIndex(item => item.Name == itemName);
-
 		if (existingIndex != -1)
 		{
 			var item = Items[existingIndex];
@@ -252,7 +487,6 @@ public partial class InventoryManager : CanvasLayer
 		{
 			Items.Add(new InventoryItem(itemName, quantity));
 		}
-
 		GD.Print($"Added {quantity} x {itemName}");
 		RefreshUI();
 	}
@@ -260,19 +494,14 @@ public partial class InventoryManager : CanvasLayer
 	public void RemoveItem(string itemName, int quantity = 1)
 	{
 		int existingIndex = Items.FindIndex(i => i.Name == itemName);
-
 		if (existingIndex != -1)
 		{
 			var item = Items[existingIndex];
 			item.Quantity -= quantity;
 			if (item.Quantity <= 0)
-			{
 				Items.RemoveAt(existingIndex);
-			}
 			else
-			{
 				Items[existingIndex] = item;
-			}
 			GD.Print($"Removed {quantity} x {itemName}");
 			RefreshUI();
 		}
@@ -281,15 +510,10 @@ public partial class InventoryManager : CanvasLayer
 	private void RefreshUI()
 	{
 		if (_itemTable != null && _inventoryUI != null && _inventoryUI.Visible)
-		{
 			_itemTable.QueueRedraw();
-		}
 	}
 
-	public static InventoryManager GetInstance()
-	{
-		return _instance;
-	}
+	public static InventoryManager GetInstance() => _instance;
 }
 
 public struct InventoryItem
@@ -319,13 +543,12 @@ public partial class ItemTable : Control
 	{
 		var items = _inventoryManager.Items;
 		int rowHeight = 40;
-		int[] colWidths = { 300, 100 };
+		int[] colWidths = { 700, 150 };
 		int totalWidth = colWidths[0] + colWidths[1];
 		int startX = 10;
 		int startY = 10;
 		int fontSize = 11;
 
-		// Colors — purple JRPG theme
 		var headerBg    = new Color(0.1f,  0.08f, 0.18f);
 		var headerText  = new Color(0.7f,  0.65f, 0.85f);
 		var rowEven     = new Color(0.07f, 0.06f, 0.13f);
@@ -335,47 +558,35 @@ public partial class ItemTable : Control
 		var borderColor = new Color(0.45f, 0.4f,  0.65f);
 		var emptyText   = new Color(0.4f,  0.37f, 0.55f);
 
-		// Header row
 		DrawRect(new Rect2(startX, startY, totalWidth, rowHeight), headerBg);
-
 		DrawString(_font, new Vector2(startX + 15, startY + 26),
 			"ITEM", HorizontalAlignment.Left, -1, fontSize, headerText);
 		DrawString(_font, new Vector2(startX + colWidths[0] + 10, startY + 26),
 			"QTY", HorizontalAlignment.Left, -1, fontSize, headerText);
-
-		// Header bottom border
 		DrawLine(
 			new Vector2(startX, startY + rowHeight),
 			new Vector2(startX + totalWidth, startY + rowHeight),
 			borderColor, 2.0f);
 
-		// Item rows
 		for (int i = 0; i < items.Count; i++)
 		{
 			int y = startY + (i + 1) * rowHeight;
 			DrawRect(new Rect2(startX, y, totalWidth, rowHeight), i % 2 == 0 ? rowEven : rowOdd);
-
 			DrawString(_font, new Vector2(startX + 15, y + 26),
 				items[i].Name, HorizontalAlignment.Left, -1, fontSize, itemText);
 			DrawString(_font, new Vector2(startX + colWidths[0] + 10, y + 26),
 				"x" + items[i].Quantity.ToString(), HorizontalAlignment.Left, -1, fontSize, quantityText);
 		}
 
-		// Table height
 		int tableHeight = (items.Count + 1) * rowHeight;
-		if (items.Count == 0)
-			tableHeight = rowHeight + 80;
+		if (items.Count == 0) tableHeight = rowHeight + 80;
 
-		// Outer border
 		DrawRect(new Rect2(startX, startY, totalWidth, tableHeight), borderColor, false, 2.0f);
-
-		// Column separator
 		DrawLine(
 			new Vector2(startX + colWidths[0], startY),
 			new Vector2(startX + colWidths[0], startY + tableHeight),
 			borderColor, 1.0f);
 
-		// Empty state
 		if (items.Count == 0)
 		{
 			DrawString(_font,

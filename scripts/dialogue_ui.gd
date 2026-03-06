@@ -143,7 +143,7 @@ func _on_send_button_pressed() -> void:
 	_send_message()
 
 
-func _on_input_submitted(text: String) -> void:
+func _on_input_submitted(_text: String) -> void:
 	_send_message()
 
 

@@ -10,7 +10,8 @@ const GLOW_COLOR := Color(0.45, 0.4, 0.75, 0.28)
 const GLOW_DEPTH := 110.0
 
 func _ready() -> void:
-	body_entered.connect(_on_body_entered)
+	if not body_entered.is_connected(_on_body_entered):
+		body_entered.connect(_on_body_entered)
 	if show_glow:
 		call_deferred("_create_edge_glow")
 
@@ -33,12 +34,12 @@ func _create_edge_glow() -> void:
 				sz = Vector2(r * 2.0, r * 2.0)
 			break
 		if child is CollisionPolygon2D:
-			var cp   := child as CollisionPolygon2D
-			var poly := cp.polygon
-			if poly.size() > 0:
-				var lo := Vector2(poly[0])
-				var hi := Vector2(poly[0])
-				for v: Vector2 in poly:
+			var cp      := child as CollisionPolygon2D
+			var col_poly := cp.polygon
+			if col_poly.size() > 0:
+				var lo := Vector2(col_poly[0])
+				var hi := Vector2(col_poly[0])
+				for v: Vector2 in col_poly:
 					lo = lo.min(v)
 					hi = hi.max(v)
 				sz     = hi - lo

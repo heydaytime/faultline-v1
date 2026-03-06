@@ -37,7 +37,7 @@ func _on_body_exited(body: Node2D) -> void:
 		interaction_label.visible = false
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	var e_key_pressed = Input.is_physical_key_pressed(KEY_E)
 
 	if player_in_range and e_key_pressed and not e_key_was_pressed:

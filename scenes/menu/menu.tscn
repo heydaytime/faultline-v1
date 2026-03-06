@@ -47,14 +47,7 @@ offset_bottom = 61.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="SeedInput" type="LineEdit" parent="VBoxContainer"]
-layout_mode = 2
-theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.6)
-theme_override_colors/font_color = Color(0, 1, 0, 1)
-theme_override_styles/normal = SubResource("StyleBoxFlat_xhh6f")
-placeholder_text = "Input seed here"
-
 [node name="GenerateButton" type="Button" parent="VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
-text = "Generate World"
+text = "Play"

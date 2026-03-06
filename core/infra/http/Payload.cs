@@ -8,7 +8,7 @@ public class PayloadOptions
 	[JsonPropertyName("top_p")]
 	public double TopP { get; set; } = 0.9;
 
-	public int Seed { get; set; } = SeedManager.Instance.Seed;
+	public int Seed { get; set; } = 42;
 }
 
 public abstract class BasePayload
@@ -56,45 +56,6 @@ public class CanonPayload : BasePayload
 	{
 		get => Prefix + _prompt;
 		set => _prompt = value ?? "";
-	}
-}
-
-public class NpcRelationshipPayload : CanonPayload
-{
-	public Relationship Relationship { private get; init; } = new();
-	public override string Prompt
-	{
-		get
-		{
-			// temporarily removing basePrompt from NpcRelationshipPayload TODO
-			var basePrompt = base.Prompt;
-
-			var systemContent = $@"You are a text processor for a game.
-STRICT TASK:
-You will be given a relationship description.
-Your ONLY job is to replace text inside parentheses() with a believable detail.
-
-ABSOLUTE RULES:
-- Do NOT change names
-- Do NOT change who feels what toward whom
-- Do NOT add or remove sentences
-- Do NOT reword anything outside parentheses
-- Do NOT add labels, prefixes, or quotes
-- Do NOT explain anything
-- Output ONLY the final sentence(s)
-
-INPUT(DO NOT MODIFY EXCEPT PARENTHESES):
-{Relationship.RelationshipSummary}
-
-OUTPUT: ";
-
-
-			return new PromptBuilder()
-				.System(systemContent)
-				.AssistantTurn()
-				.Build();
-
-		}
 	}
 }
 
@@ -149,7 +110,6 @@ public abstract class NpcPayload : CanonPayload
 {
 	public string NpcName { get; init; } = "";
 	public string NpcRole { private get; init; } = "";
-	public List<string> NpcRelationships { private get; init; } = new();
 
 	public override string Prompt
 	{
@@ -158,15 +118,6 @@ public abstract class NpcPayload : CanonPayload
 			var basePrompt = base.Prompt;
 			basePrompt +=
 				$"\n--- CHARACTER CONTEXT ---\nYou are {NpcName}, a {NpcRole} in Ashfall.";
-
-			if (NpcRelationships.Count > 0)
-			{
-				basePrompt += "\n--- RELATIONSHIPS WITH OTHER CHARACTERS ---";
-				foreach (var rel in NpcRelationships)
-				{
-					basePrompt += $"\n- {rel}";
-				}
-			}
 
 			return basePrompt;
 		}

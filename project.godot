@@ -18,7 +18,6 @@ config/icon="res://icon.svg"
 [autoload]
 
 DialogueManager="*res://scripts/DialogueManager.cs"
-SeedManager="*res://core/world_generation/SeedManager.cs"
 QuestManager="*res://scripts/QuestManager.cs"
 InventoryManager="*res://scripts/InventoryManager.cs"
 CombatManager="*res://scripts/combat/CombatManager.cs"

@@ -89,15 +89,10 @@ INPUT(DO NOT MODIFY EXCEPT PARENTHESES):
 OUTPUT: ";
 
 
-			var sb = new System.Text.StringBuilder();
-
-			sb.Append("<|begin_of_text|><|start_header_id|>system<|end_header_id|>\n\n");
-			sb.Append(systemContent);
-			sb.Append("<|eot_id|>");
-
-			sb.Append("<|start_header_id|>assistant<|end_header_id|>\n\n");
-
-			return sb.ToString();
+			return new PromptBuilder()
+				.System(systemContent)
+				.AssistantTurn()
+				.Build();
 
 		}
 	}
@@ -141,20 +136,11 @@ public class PlayerDialoguePayload : PlayerPayload
 			systemContent += "\n- Output ONLY the refined dialogue. No quotes, labels, or stage directions.";
 
 
-			var sb = new System.Text.StringBuilder();
-
-			sb.Append("<|begin_of_text|><|start_header_id|>system<|end_header_id|>\n\n");
-			sb.Append(systemContent);
-			sb.Append("<|eot_id|>");
-
-			sb.Append("<|start_header_id|>user<|end_header_id|>\n\n");
-			sb.Append(PlayerInput);
-			sb.Append("<|eot_id|>");
-
-			// STOP HERE: Let the AI fill in the space after the header
-			sb.Append("<|start_header_id|>assistant<|end_header_id|>\n\n");
-
-			return sb.ToString();
+			return new PromptBuilder()
+				.System(systemContent)
+				.User(PlayerInput)
+				.AssistantTurn()
+				.Build();
 		}
 	}
 }
@@ -208,39 +194,12 @@ public class NpcDialoguePayload : NpcPayload
 			systemContent += "\n- NEVER speak as the Player or any other character. Output ONLY your own single reply.";
 			systemContent += "\n- Output ONLY your dialogue reply. No labels, no quotes, no markdown, no lists, no explanations.";
 
-			var sb = new System.Text.StringBuilder();
-
-			// System turn
-			sb.Append("<|begin_of_text|><|start_header_id|>system<|end_header_id|>\n\n");
-			sb.Append(systemContent);
-			sb.Append("<|eot_id|>");
-
-			// Conversation history as user/assistant turns
-			foreach (var message in ConversationHistory)
-			{
-				if (message.Speaker == "Player")
-				{
-					sb.Append("<|start_header_id|>user<|end_header_id|>\n\n");
-					sb.Append(message.Message);
-					sb.Append("<|eot_id|>");
-				}
-				else
-				{
-					sb.Append("<|start_header_id|>assistant<|end_header_id|>\n\n");
-					sb.Append(message.Message);
-					sb.Append("<|eot_id|>");
-				}
-			}
-
-			// Current player input
-			sb.Append("<|start_header_id|>user<|end_header_id|>\n\n");
-			sb.Append(PlayerInput);
-			sb.Append("<|eot_id|>");
-
-			// Prompt assistant to respond
-			sb.Append("<|start_header_id|>assistant<|end_header_id|>\n\n");
-
-			return sb.ToString();
+			return new PromptBuilder()
+				.System(systemContent)
+				.History(ConversationHistory)
+				.User(PlayerInput)
+				.AssistantTurn()
+				.Build();
 		}
 	}
 }

@@ -108,7 +108,6 @@ public partial class DialogueManager : Node
 			PlayerInput = playerMessage,
 			NpcName = npc.Id,
 			NpcRole = npc.Role,
-			NpcRelationships = GetKeyRelationships(npc.Id, 5),
 			ConversationHistory = GetHistory(ActiveNpcId),
 		};
 
@@ -150,28 +149,6 @@ public partial class DialogueManager : Node
 			GD.PrintErr($"llama-server error: {e.Message}");
 			return "[AI generation failed]";
 		}
-	}
-
-	private List<string> GetKeyRelationships(string npcId, int maxCount)
-	{
-		var relationships = new List<string>();
-
-		foreach (var otherNpc in NpcManager.Npcs)
-		{
-			if (otherNpc.Id == npcId)
-				continue;
-
-			var relationship = NpcManager.getRelationship(npcId, otherNpc.Id);
-			if (!string.IsNullOrEmpty(relationship.AIGeneratedRelationshipDescription))
-				relationships.Add(
-					$"{otherNpc.Id}: {relationship.AIGeneratedRelationshipDescription}"
-				);
-
-			if (relationships.Count >= maxCount)
-				break;
-		}
-
-		return relationships;
 	}
 
 	private void AddToHistory(string npcId, string speaker, string message)

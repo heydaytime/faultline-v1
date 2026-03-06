@@ -15,22 +15,8 @@ public partial class Town : Node2D
 
 		GD.Print("=== STARTING NPC INITIALIZATION ===");
 
-		if (WorldManager.DoesSavedRelationshipsExist(SeedManager.Instance.Seed))
-		{
-			GD.Print("=== LOADING SAVED RELATIONSHIPS ===");
-			await NpcManager.Initialize(false);
-			WorldManager.LoadSavedRelationships(SeedManager.Instance.Seed);
-			WorldManager.PrintRelationships();
-		}
-		else
-		{
-			GD.Print("Seed initialized to: " + SeedManager.Instance.Seed);
-			await NpcManager.Initialize();
-			GD.Print("NPC Manager initialized with " + NpcManager.Npcs.Count + " NPCs.");
-
-			WorldManager.SaveRelationships(SeedManager.Instance.Seed);
-			WorldManager.PrintRelationships();
-		}
+		NpcManager.Initialize();
+		GD.Print("NPC Manager initialized with " + NpcManager.Npcs.Count + " NPCs.");
 
 		// Enable NPC interactions after initialization is complete
 		npcManagerReady = true;

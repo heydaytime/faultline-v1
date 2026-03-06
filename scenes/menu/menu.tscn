@@ -1,12 +1,7 @@
-[gd_scene load_steps=4 format=3 uid="uid://bx1uioxrlavbp"]
+[gd_scene load_steps=3 format=3 uid="uid://bx1uioxrlavbp"]
 
-[ext_resource type="Script" uid="uid://cd1gk436hpxg2" path="res://scripts/menu.gd" id="1_xhh6f"]
+[ext_resource type="Script" uid="uid://ihducqrlhmp3" path="res://scripts/menu.gd" id="1_xhh6f"]
 [ext_resource type="Texture2D" uid="uid://bib5sonfqup6d" path="res://data/test_background.png" id="2_mcvr8"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xhh6f"]
-bg_color = Color(18.8922, 18.8922, 18.8922, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
 
 [node name="Menu" type="Control"]
 layout_mode = 3
@@ -47,14 +42,7 @@ offset_bottom = 61.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="SeedInput" type="LineEdit" parent="VBoxContainer"]
-layout_mode = 2
-theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.6)
-theme_override_colors/font_color = Color(0, 1, 0, 1)
-theme_override_styles/normal = SubResource("StyleBoxFlat_xhh6f")
-placeholder_text = "Input seed here"
-
 [node name="GenerateButton" type="Button" parent="VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
-text = "Generate World"
+text = "Play"

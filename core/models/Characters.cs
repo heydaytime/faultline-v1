@@ -12,8 +12,6 @@ public class Character
     [JsonPropertyName("id")]
     public string Id { get; set; } = "";
 
-    [JsonPropertyName("roles")]
-    public List<string> Roles { get; set; } = new();
-
+    [JsonPropertyName("role")]
     public string Role { get; set; } = "";
 }

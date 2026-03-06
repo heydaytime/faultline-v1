@@ -1,6 +1,12 @@
+# MAJOR UPDATE - Removed all the procedural stuff (AS OF 6 MAR 26)
+
+Seed manager alongside with the relationship generator is officially gone 😭
+
+> so are my relationship prospects potentially. F's in chat. This game is all I have now...
+
 # OLLAMA -> LLAMA.CPP Transition Over (AS OF 16 FEB 26)
 
-I was so sick of trying to figure out how to manually get the prompts working correctly that I just let copilot did the job for me. 
+I was so sick of trying to figure out how to manually get the prompts working correctly that I just let copilot did the job for me.
 
 Apparently what the problem was that the llama model was trained on a specific prompt format for eg.
 
@@ -17,28 +23,28 @@ but what I was doing is that I was feeding raw prompt set into llama kind of lik
 user] how are you?
 --- YOU MUST RESPOND NOW ---
 ```
+
 llama gets confused when you send it prompts like this and that's why it started to hallucinate!
 
-ollama was internally making sure that the prompts were formatted correctly. 
-
+ollama was internally making sure that the prompts were formatted correctly.
 
 Anyway, at least the transition to llama.cpp is finally over.
 
 GGs 😺
 
-# IMPORTANT NEWS! NEW UPDATE 🇮🇱  (AS OF 23 JAN 26)
+# IMPORTANT NEWS! NEW UPDATE 🇮🇱 (AS OF 23 JAN 26)
 
 I'm on Godot 4.4 Mono btw. dotnet Net 8.0 Just saying if there are some issues with the following steps.
 
 1. Download and Extract
-First, download the required assets and place the llama.cpp directory into the project core.
+   First, download the required assets and place the llama.cpp directory into the project core.
 
-Download: Click here to download the assets  https://drive.google.com/file/d/1X7lJg8dhe7YAIcW71AFetAHYQY-S3IXI/view?usp=sharing
+Download: Click here to download the assets https://drive.google.com/file/d/1X7lJg8dhe7YAIcW71AFetAHYQY-S3IXI/view?usp=sharing
 
 Path: Unzip the folder and move the contents so the path looks like: core/ai/llama.cpp
 
 2. Set Executable Permissions
-You need to grant execution rights to the server and watchdog scripts. Run the following commands in your terminal:
+   You need to grant execution rights to the server and watchdog scripts. Run the following commands in your terminal:
 
 ```bash
 chmod +x core/ai/llama.cpp/bin/macos_arm64/llama-server
@@ -46,7 +52,7 @@ chmod +x core/ai/llama.cpp/bin/macos_arm64/llama-watchdog
 ```
 
 3. macOS Security Bypass
-If you are running on Apple Silicon, macOS may block the binaries because they are from an "unidentified developer." Run this command to remove the quarantine flag:
+   If you are running on Apple Silicon, macOS may block the binaries because they are from an "unidentified developer." Run this command to remove the quarantine flag:
 
 ```bash
 xattr -dr com.apple.quarantine core/ai/llama.cpp/bin/macos_arm64
@@ -162,7 +168,7 @@ The game will feature classic JRPG-style combat.
   - If the game generates a "Pearl of Infinity"
   - The AI receives context and generates:
     - A fitting pixel-art item sprite
-    
+
 <img width="72" height="79" alt="image" src="https://github.com/user-attachments/assets/6c55105d-65dc-442c-bb18-c6e6091c76c6" />
 
 I feel like we could get output like this pretty easily out of AI
@@ -172,15 +178,16 @@ also i have no idea why chatgpt turns everything i say into a fking list. like w
 ---
 
 # New Naming Convention
+
 snake_case for everything except c# class which is PascalCase
 
 This includes folders, files, scenes, you name it.
 
 # Major Project File Restructuring (AS OF 08 JAN 26)
-I changed the file structure. Also added a demo menu screen where you can set the seed. 
+
+I changed the file structure. Also added a demo menu screen where you can set the seed.
 ⚠️ if the project is failing to rebuild... delete the mono folder in .godot btw. Godot is probably not expecting such a major folder restructuring.
 Also im deleting the Scripts_Outdated folder. We have it in the commit history if we ever need it back.
-
 
 # Faultline Project Specification (AS OF 04 JAN 26)
 

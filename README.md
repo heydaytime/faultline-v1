@@ -1,67 +1,56 @@
-# MAJOR UPDATE - Removed all the procedural stuff (AS OF 6 MAR 26)
+# MAJOR UPDATE - Removed Procedural Systems (AS OF 6 MAR 26)
 
-Seed manager alongside with the relationship generator is officially gone 😭
+The seed manager and relationship generator have been removed.
 
-> so are my relationship prospects potentially. F's in chat. This game is all I have now...
+# OLLAMA -> LLAMA.CPP Transition Complete (AS OF 16 FEB 26)
 
-# OLLAMA -> LLAMA.CPP Transition Over (AS OF 16 FEB 26)
+The root cause of the hallucination issues was an incorrect prompt format. The llama model expects a specific structured format, for example:
 
-I was so sick of trying to figure out how to manually get the prompts working correctly that I just let copilot did the job for me.
-
-Apparently what the problem was that the llama model was trained on a specific prompt format for eg.
-
-```code
+```
 system: you must remain in character always!
 user: how are you?
 llama: (answer here)
 ```
 
-but what I was doing is that I was feeding raw prompt set into llama kind of like
+Previously, raw prompt strings were being fed directly into llama like this:
 
-```code
+```
 --- YOU MUST ALWAYS REMAIN IN CHARACTER! ----
 user] how are you?
 --- YOU MUST RESPOND NOW ---
 ```
 
-llama gets confused when you send it prompts like this and that's why it started to hallucinate!
+Llama gets confused by this format and begins hallucinating as a result. Ollama was handling the correct formatting internally, which is why it worked before. The transition to llama.cpp is now complete.
 
-ollama was internally making sure that the prompts were formatted correctly.
+# IMPORTANT - New Update (AS OF 23 JAN 26)
 
-Anyway, at least the transition to llama.cpp is finally over.
+Currently running on **Godot 4.4 Mono** with **.NET 8.0**. Note this if any issues arise with the steps below.
 
-GGs 😺
+1. **Download and Extract**
+   Download the required assets and place the `llama.cpp` directory into the project core.
 
-# IMPORTANT NEWS! NEW UPDATE 🇮🇱 (AS OF 23 JAN 26)
+   Download: [Click here to download the assets](https://drive.google.com/file/d/1X7lJg8dhe7YAIcW71AFetAHYQY-S3IXI/view?usp=sharing)
 
-I'm on Godot 4.4 Mono btw. dotnet Net 8.0 Just saying if there are some issues with the following steps.
+   Path: Unzip the folder and move the contents so the path looks like: `core/ai/llama.cpp`
 
-1. Download and Extract
-   First, download the required assets and place the llama.cpp directory into the project core.
+2. **Set Executable Permissions**
+   Grant execution rights to the server and watchdog scripts:
 
-Download: Click here to download the assets https://drive.google.com/file/d/1X7lJg8dhe7YAIcW71AFetAHYQY-S3IXI/view?usp=sharing
+   ```bash
+   chmod +x core/ai/llama.cpp/bin/macos_arm64/llama-server
+   chmod +x core/ai/llama.cpp/bin/macos_arm64/llama-watchdog
+   ```
 
-Path: Unzip the folder and move the contents so the path looks like: core/ai/llama.cpp
+3. **macOS Security Bypass**
+   If running on Apple Silicon, macOS may block the binaries due to an unidentified developer warning. Run the following to remove the quarantine flag:
 
-2. Set Executable Permissions
-   You need to grant execution rights to the server and watchdog scripts. Run the following commands in your terminal:
+   ```bash
+   xattr -dr com.apple.quarantine core/ai/llama.cpp/bin/macos_arm64
+   ```
 
-```bash
-chmod +x core/ai/llama.cpp/bin/macos_arm64/llama-server
-chmod +x core/ai/llama.cpp/bin/macos_arm64/llama-watchdog
-```
+   If the uid path issue appears but the game still runs, it can be safely ignored. If needed, delete the `.godot` folder to reset the Godot cache.
 
-3. macOS Security Bypass
-   If you are running on Apple Silicon, macOS may block the binaries because they are from an "unidentified developer." Run this command to remove the quarantine flag:
-
-```bash
-xattr -dr com.apple.quarantine core/ai/llama.cpp/bin/macos_arm64
-```
-
-Also if you get the uid path issue again, but the game still runs just ignore it.
-Probably delete .godot folder to reset Godot cache.
-
-# HOW THE UI SHOULD LOOK (AS OF 11 JAN 26)
+# UI Design Reference (AS OF 11 JAN 26)
 
 This project aims to build a retro Pokémon-style RPG with a living, breathing world inspired by classic JRPGs. The core idea is to combine nostalgic visuals with modern simulation mechanics, creating a world where NPCs behave realistically, interact with each other, and evolve independently of the player.
 
@@ -149,7 +138,7 @@ The game will feature classic JRPG-style combat.
 
 ---
 
-## 🤖 AI Image Generation (Experimental Idea)
+## 🤖 AI Image Generation (Experimental)
 
 - Use local AI image generation to create:
   - NPC sprites
@@ -165,36 +154,33 @@ The game will feature classic JRPG-style combat.
 
 - AI-generated item sprites
 - **Example:**
-  - If the game generates a "Pearl of Infinity"
-  - The AI receives context and generates:
-    - A fitting pixel-art item sprite
+  - If the game generates a "Pearl of Infinity," the AI receives context and generates a fitting pixel-art item sprite
 
 <img width="72" height="79" alt="image" src="https://github.com/user-attachments/assets/6c55105d-65dc-442c-bb18-c6e6091c76c6" />
 
-I feel like we could get output like this pretty easily out of AI
-
-also i have no idea why chatgpt turns everything i say into a fking list. like wth? whatever idc about vibecoding this readme.md
-
 ---
 
-# New Naming Convention
+# Naming Convention
 
-snake_case for everything except c# class which is PascalCase
+`snake_case` for everything except C# classes, which use `PascalCase`.
 
-This includes folders, files, scenes, you name it.
+This applies to folders, files, scenes, and all other assets.
 
 # Major Project File Restructuring (AS OF 08 JAN 26)
 
-I changed the file structure. Also added a demo menu screen where you can set the seed.
-⚠️ if the project is failing to rebuild... delete the mono folder in .godot btw. Godot is probably not expecting such a major folder restructuring.
-Also im deleting the Scripts_Outdated folder. We have it in the commit history if we ever need it back.
+File structure has been updated. A demo menu screen with seed configuration has been added.
+
+⚠️ If the project fails to rebuild, delete the `mono` folder inside `.godot`. Godot may not handle major folder restructuring gracefully.
+
+The `Scripts_Outdated` folder has been deleted. It remains available in commit history if needed.
 
 # Faultline Project Specification (AS OF 04 JAN 26)
 
-- Core game mechanics (for eg. mostly AI stuff) will be in C#
-- Everything else (UI, Game animation stuff, etc) will be in GDScript
+- Core game mechanics (primarily AI systems) will be written in **C#**
+- Everything else (UI, animations, etc.) will be written in **GDScript**
 
-**Reason for C#**: I don't want to write mission critical code in a python looking ripoff language. GDScript uses fking identations. bruh wtf?
-**Reason for GDScript**: GDScript seems to be more newbie friendly. We are probably gonna be shit at programming fking Godot movement mechanics stuff anyway, so better to go with smthg that has tons of YouTube tutorials present.
+**Reason for C#:** Mission-critical code benefits from a statically typed, more structured language.
 
-Godot has pretty strong cross language support, so I don't think this will be a problem.
+**Reason for GDScript:** GDScript is more approachable for Godot-specific mechanics and has a large library of tutorials available.
+
+Godot has strong cross-language support, so interoperability between the two should not be an issue.
